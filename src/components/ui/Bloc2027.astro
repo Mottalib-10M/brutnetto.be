@@ -1,0 +1,34 @@
+---
+// Bloc « 2027 » : ce qui est officiel, ce qui reste à publier, par qui et quand (passe du 2026-11-23).
+interface Props { lang?: 'fr' | 'nl'; sujet?: 'tout' | 'pp' | 'net' }
+const { lang = 'fr', sujet = 'tout' } = Astro.props;
+const pp_ = sujet !== 'net'; const autres = sujet !== 'pp';
+const fr = lang === 'fr';
+const formule = 'https://www.minfin.fgov.be/myminfin-web/pages/public/fisconet/document/389035ca-432e-422b-859d-2d32fbdaa4cf';
+const pp = fr ? 'https://finances.belgium.be/fr/entreprises/personnel_et_remuneration/precompte_professionnel/calcul' : 'https://financien.belgium.be/nl/ondernemingen/personeel_en_loon/bedrijfsvoorheffing/berekening';
+---
+<section id="salaire-2027" class="mt-8 rounded-xl border border-navy-200 bg-white p-5">
+  {fr ? (
+    <>
+      <h2 class="text-xl font-bold text-navy-900">Salaire net en 2027 : ce qui est déjà connu</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-navy-700">
+        {pp_ && (<li><strong>Précompte professionnel</strong> : la formule-clé applicable aux rémunérations payées à partir du 1er janvier 2027 n’est pas encore publiée au 23 novembre 2026. Elle le sera par le SPF Finances, comme chaque année, avant son entrée en vigueur ; nous appliquons jusque-là la <a class="underline" href={formule} rel="noopener">formule-clé 2026</a>.</li>)}
+        {autres && (<li><strong>Cotisation ONSS</strong> : 13,07 % pour un employé, taux fixé par la loi, qui reste applicable en 2027 tant qu’une loi ne le modifie pas.</li>)}
+        {autres && (<li><strong>Bonus à l’emploi, cotisation spéciale, salaire minimum</strong> : les montants 2027 seront ceux publiés par l’ONSS et le Conseil national du travail ; le salaire minimum suit l’indexation, appliquée dès le dépassement de l’indice-pivot.</li>)}
+        <li><strong>Mise à jour</strong> : le calculateur passera à 2027 dès la publication de la formule-clé 2027 par le SPF Finances.</li>
+      </ul>
+      <p class="mt-3 text-xs text-navy-500">Source : <a class="underline" href={pp} rel="noopener">SPF Finances, calcul du précompte professionnel</a>.</p>
+    </>
+  ) : (
+    <>
+      <h2 class="text-xl font-bold text-navy-900">Nettoloon in 2027: wat al vaststaat</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-navy-700">
+        {pp_ && (<li><strong>Bedrijfsvoorheffing</strong>: de sleutelformule voor lonen betaald vanaf 1 januari 2027 is op 23 november 2026 nog niet gepubliceerd. De FOD Financiën publiceert ze, zoals elk jaar, vóór ze van kracht wordt; tot dan passen we de <a class="underline" href={formule} rel="noopener">sleutelformule 2026</a> toe.</li>)}
+        {autres && (<li><strong>RSZ-bijdrage</strong>: 13,07 % voor een bediende, wettelijk vastgelegd, en van toepassing in 2027 zolang geen wet het wijzigt.</li>)}
+        {autres && (<li><strong>Werkbonus, bijzondere bijdrage, minimumloon</strong>: de bedragen voor 2027 zijn die welke de RSZ en de Nationale Arbeidsraad publiceren; het minimumloon volgt de indexering, toegepast zodra de spilindex overschreden wordt.</li>)}
+        <li><strong>Bijwerking</strong>: de rekenmodule schakelt over naar 2027 zodra de FOD Financiën de sleutelformule 2027 publiceert.</li>
+      </ul>
+      <p class="mt-3 text-xs text-navy-500">Bron: <a class="underline" href={pp} rel="noopener">FOD Financiën, berekening van de bedrijfsvoorheffing</a>.</p>
+    </>
+  )}
+</section>

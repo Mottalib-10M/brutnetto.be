@@ -13,7 +13,7 @@ const code = `<iframe src="${SITE_URL}/embed/fr/" title="Calculateur de salaire 
     <p>Collez ce code à l’endroit où le calculateur doit apparaître. Prévoyez 900 pixels de hauteur sur ordinateur et 1 300 dans une colonne étroite.</p>
     <pre class="overflow-x-auto rounded-lg bg-navy-900 p-4 text-sm text-white"><code>{code}</code></pre>
     <p>Conditions : le lien vers brutnetto.be sous le calculateur doit rester visible et le widget ne doit pas être modifié. Il est fourni sans garantie de disponibilité ni de résultat. Les taux sont mis à jour ici, votre intégration reste donc à jour sans intervention.</p>
-    <p>Aucune donnée de vos visiteurs ne nous parvient : le calcul se fait dans leur navigateur et l’iframe ne dépose aucun cookie de pistage ou de publicité. Pour toute question, utilisez la <a href={route('contact', lang)}>page de contact</a>.</p>
+    <p>Le salaire saisi par vos lecteurs reste sur leur appareil : le simulateur intégré calcule le net localement, sans envoi à notre serveur, et le cadre intégré ne place ni cookie publicitaire ni traceur. Pour toute question, utilisez la <a href={route('contact', lang)}>page de contact</a>.</p>
   </div>
   <div class="mt-8 overflow-hidden rounded-xl border border-navy-200">
     <iframe src="/embed/fr/" title="Calculateur de salaire brut en net, Belgique" width="100%" height="900" style="border:0" loading="lazy"></iframe>

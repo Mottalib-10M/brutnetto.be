@@ -1,4 +1,5 @@
 ---
+import Bloc2027 from '../../components/ui/Bloc2027.astro';
 import ToolPage from '../../components/ToolPage.astro';
 import ContentTable from '../../components/ContentTable.astro';
 import { route } from '../../i18n/routes';
@@ -14,6 +15,7 @@ const faqs = [
   { q: 'Qu’est-ce que le précompte professionnel ?', a: 'C’est une avance sur l’impôt des personnes physiques que l’employeur retient chaque mois sur le salaire et verse au SPF Finances. Le montant est calculé avec la formule-clé officielle. L’impôt définitif est établi après la déclaration, et la différence donne lieu à un remboursement ou à un supplément.' },
   { q: 'Le précompte inclut-il la taxe communale ?', a: 'Oui, de manière forfaitaire. La formule-clé intègre une majoration de 7 % pour les taxes additionnelles communales et d’agglomération. Si votre commune applique un taux plus élevé, vous paierez un peu plus lors du décompte ; si elle applique un taux plus bas, vous récupérerez la différence.' },
   { q: 'Le simulateur officiel donne-t-il le même résultat ?', a: `Oui pour les cas couverts. Le moteur de ce site reproduit la formule-clé 2026 et retrouve le résultat du simulateur du SPF Finances : ${f.money(ppBase(2500, { children: 1 }).monthly, 0)} par mois pour 2 500 € après retenues sociales, un isolé avec un enfant. Les tests automatiques vérifient ce cas à chaque publication.` },
+  { q: 'Quelle sera la formule-clé du précompte en 2027 ?', a: 'La formule-clé du précompte professionnel pour les rémunérations payées à partir du 1er janvier 2027 sera publiée par le SPF Finances avant son entrée en vigueur ; elle n’est pas encore connue au 23 novembre 2026. La cotisation ONSS de 13,07 % reste fixée par la loi, et les montants du bonus à l’emploi et du salaire minimum seront ceux publiés par l’ONSS et le Conseil national du travail. Le calculateur passera à 2027 dès la publication de la formule-clé.' },
 ];
 ---
 <ToolPage lang={lang} id="pp" title="Précompte professionnel 2026 : calcul avec la formule-clé" h1="Précompte professionnel 2026 : le calcul selon la formule-clé"
@@ -28,4 +30,5 @@ const faqs = [
   <p>Le tableau part de la rémunération imposable, après ONSS. Le quotient conjugal attribue au conjoint sans revenus 30 % du revenu net imposable, avec un maximum de {f.money(P.pp.conjoint_max, 0)} par an.</p>
   <h2>Précompte et impôt final</h2>
   <p>Le précompte n’est qu’une estimation de l’impôt. L’impôt définitif tient compte de la taxe communale réelle, des déductions comme l’épargne-pension ou les titres-services, et des revenus du ménage. Les <a href={route('baremes', lang)}>barèmes de l’impôt 2026</a> montrent les tranches applicables à la déclaration. Les primes et le pécule de vacances suivent des taux particuliers, détaillés dans le <a href={route('prime', lang)}>calcul de la prime de fin d’année</a>.</p>
+  <Bloc2027 lang="fr" sujet="pp" />
 </ToolPage>
