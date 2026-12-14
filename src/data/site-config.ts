@@ -25,7 +25,7 @@ export const GOOGLE_VERIFY_CODE = '';
  *  Clarity sans cookie ; GA4 avec cookies si GA4_ID (2026-10-17). Les anciens régimes 'opt-in' / 'notice' ne sont plus utilisés. */
 export const CONSENT_MODE: 'opt-in' | 'notice' | 'none' = 'none';
 export const GA4_ID = 'G-WV8ZM72WVY';
-export const CLARITY_ID = '';
+export const CLARITY_ID = 'zt4smxfvjr';
 /** Partie du nom affichée en couleur dans l'en-tête (RECETTE §10.3) ; vide : tout le nom en sombre. */
 export const BRAND_ACCENT = '';
 export const INDEXNOW_KEY = '5e8a1c3f7b2d4a69c0e4f1b8d3a7c2e5';
