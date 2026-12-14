@@ -1,16 +1,36 @@
 ---
-import PageLayout from '../../layouts/PageLayout.astro';
-import { route } from '../../i18n/routes';
 import { breadcrumbSchema } from '../../lib/seo';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { CLARITY_ID, CONTACT_EMAIL, GA4_ID, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
 const lang = 'nl';
+const title = `Cookies – ${SITE_NAMES[lang]}`;
+const description = GA4_ID ? 'Cookies voor bezoekersmeting van Google Analytics en verder geen: namen, doel, een looptijd van hoogstens 13 maanden, aanbieder en bezwaar.' : 'De site plaatst geen cookies: wat u invult blijft in uw browser en er wordt niets op uw apparaat bewaard.';
 ---
-<PageLayout title="Cookies op BrutNetto.be: wat er wordt geplaatst en waarom" description="Cookies op BrutNetto.be: geen enkele. Je Belgisch nettoloon wordt in je browser berekend, zonder tracker of bezoekstatistieken, en er blijft niets op je toestel." lang={lang} noindex={true} jsonLd={[breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Cookies', path: route('cookies', lang) }])]} breadcrumbs={[{ label: 'Cookies' }]}>
-  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Cookies</h1></header>
+{/* Page générée par scripts/gen-legal-pages.py (trame, décision GA4 du 2026-10-17). Ne pas
+     retoucher à la main : relancer le script. Un passage propre au site se garde entre
+     les marqueurs site:debut et site:fin (en tête de page : site-tete:debut et site-tete:fin). Corrigée
+     à la main : ajouter ici la phrase RELUE de gen-legal-pages.py (plus jamais récrite). */}
+<PageLayout title={title} description={description} lang={lang} noindex={true} breadcrumbs={[{ label: 'Cookies' }]} showAuthor={false}>
   <div class="prose prose-slate max-w-none">
-    <h2>Geen cookies</h2>
-    <p>BrutNetto.be plaatst geen enkele cookie, op geen enkele pagina. Het brutoloon, het statuut van bediende of arbeider, de gezinssituatie en de andere bedragen die je in de rekenmodules invult, blijven in de geopende pagina: er wordt niets op je toestel bewaard, niet in een cookie en niet in de opslag van de browser. Gebruik je de deellink, dan staan je bedragen alleen in de adresbalk.</p>
-    <h2>Geen meetinstrumenten</h2>
-    <p>De site laadt geen bezoekstatistieken, geen reclame en geen trackers, en de uitgever registreert geen persoonsgegevens over jou. Daarom is er ook geen cookiebanner: er valt niets te aanvaarden.</p>
-    <p>Vragen: zie de <a href={route('privacy', lang)}>privacyverklaring</a>.</p>
+    <h1>Cookies</h1>
+    {GA4_ID ? (<>
+    <p>De site plaatst cookies voor bezoekersmeting van Google Analytics en alleen die: geen advertentiecookies, geen cookies van sociale netwerken. Alle details staan in de <a href={route('privacy', lang)}>privacyverklaring</a>.</p>
+    <h2>Geplaatste cookies</h2>
+    <table><thead><tr><th>Naam</th><th>Aanbieder</th><th>Doel</th><th>Looptijd</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Bezoekers onderscheiden met een willekeurige code</td><td>hoogstens 13 maanden (390 dagen)</td></tr>
+    <tr><td><code>_ga_{GA4_ID.replace('G-', '')}</code></td><td>Google Analytics</td><td>De stand van het lopende bezoek bewaren</td><td>hoogstens 13 maanden (390 dagen)</td></tr>
+    </tbody></table>
+    <p>Deze looptijden worden niet bij elk bezoek verlengd; Google gaat standaard uit van 2 jaar en de site verkort dat. Doel: bezoekersmeting (bekeken pagina’s, herkomst, apparaat, land bij benadering). Het IP-adres wordt geanonimiseerd: Google Analytics 4 legt het niet vast en bewaart het niet. Geen advertenties en geen delen voor advertenties: advertentieopslag, gepersonaliseerde advertenties en Google-signalen staan uit.</p>
+    <p>Aanbieder: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland. Gegevens kunnen worden doorgegeven aan Google LLC in de Verenigde Staten, op grond van het EU–U.S. Data Privacy Framework en de standaardcontractbepalingen van de Europese Commissie. Bewaartermijn bij Google: 14 maanden. Grondslag: het gerechtvaardigd belang van de uitgever (art. 6 lid 1 sub f AVG).</p>
+    <h2>Bezwaar tegen deze cookies</h2>
+    <p>Blokkeer of verwijder cookies in de instellingen van uw browser, of installeer de <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">browser-add-on voor het uitschakelen van Google Analytics</a>. De site en de rekenhulpen werken dan precies hetzelfde.</p>
+    </>) : (<>
+    <p>De site <strong>plaatst geen cookies</strong>. Alle details staan in de <a href={route('privacy', lang)}>privacyverklaring</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity, zonder cookies</h2><p>De stabiliteit van de pagina’s wordt gemeten met Microsoft Clarity in de modus zonder cookies: Clarity plaatst geen cookies, elke paginaweergave krijgt een eenmalige code en de inhoud en uw invoer worden afgeschermd. Wie <code>clarity.ms</code> blokkeert, stopt de meting.</p></>)}
+    <h2>Wat u invult</h2>
+    <p>De berekeningen gebeuren in uw browser: wat u invult gaat naar geen enkele server; uw browser kan het van pagina tot pagina onthouden, en als u de sitegegevens wist, is het weg.</p>
+    <p>Vragen: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Laatst bijgewerkt: {LAST_UPDATED}.</p>
   </div>
 </PageLayout>

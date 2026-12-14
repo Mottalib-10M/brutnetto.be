@@ -66,7 +66,7 @@ P_PRIVACY = re.compile(r'(privacy|privacidad|privacidade|confidentialit|datensch
                        # Turc et indonésien (tr-bayram, id-kalender, 2026-10-28)
                        r'|gizlilik|kisisel-veri|kvkk|privasi)', re.I)
 P_COOKIES = re.compile(r'(cookie|temoins|evaste|kakor|informasjonskapsl|ciasteczk|cerez)', re.I)
-P_LEGAL = re.compile(r'(mentions-legales|legal|impressum|aviso-legal|note-legali|terms|cgu|conditions'
+P_LEGAL = re.compile(r'(mentions-legales|juridisch|legal|impressum|aviso-legal|note-legali|terms|cgu|conditions'
                      r'|voorwaarden|colofon|vilkar|vilkaar|villkor|kayttoehdot|agb|termini|termos|regulamin'
                      r'|nota-prawna|condiciones|disclaimer|oroi|nomik|colophon|imprint'
                      r'|yasal|kullanim-kosullari|ketentuan|syarat)', re.I)
@@ -84,8 +84,12 @@ NEGATION = re.compile(
     r"|tidak|tanpa|bukan|belum|hiçbir|hiç|yok|değil|olmadan"
     r"|(?-i:[a-zçğıöşü]\w*(?<!\bna)m[ae]z|[a-zçğıöşü]\w*m[ıiuü]yor\w*|[a-zçğıöşü]\w*m[ae]m[ae]kt[ae]d[ıi]r))\b"
     # Le chinois n'a pas d'espaces : \b ne s'y applique pas (sg-car-cost, 2026-10-24 : « 本网站不设置 Cookie » non lu).
-    r"|(不|没有|沒有|无|無|未)", re.I)
-COOKIE_MOT = re.compile(r'(cookie|t[ée]moin|evästeit|evästet|eväste|kakor|kaka|informasjonskapsl|ciasteczk|cookies|çerez)', re.I)
+    # Coréen et japonais (beopgyesan.com, 2026-11-26) : « 쿠키를 사용하지 않습니다 », « 쿠키가 없습니다 », « 使用しません ».
+    r"|(不|没有|沒有|无|無|未|않|없|아니|ません)"
+    # Arabe (asaar*, 2026-12-06) : la négation prend souvent le « و » collé (« ولا يضع ») ; \b ne la voyait pas.
+    r"|(?<!\w)و?(?:لا|لن|لم|ليس|ليست|بدون|دون)(?!\w)", re.I)
+COOKIE_MOT = re.compile(r'(cookie|t[ée]moin|evästeit|evästet|eväste|kakor|kaka|informasjonskapsl|ciasteczk|cookies|çerez|쿠키|クッキー'
+                        r'|تعريف الارتباط|تعريف ارتباط|كوكيز)', re.I)
 BANDEAU_MOT = re.compile(r'(bandeau|banni[eè]re|banner|baner|banier|bannière|pop-?up|μπάνερ|banderol|aviso de cookies'
                          r'|cookie[- ]?(settings|einstellungen|instellingen|preferences|inställningar|innstillinger'
                          r'|asetukset|ustawienia)|gérer les cookies|paramètres des cookies|gestione dei cookie|çerez (?:ayarları|bildirimi)|pengaturan cookie'
@@ -211,6 +215,10 @@ def autotest():
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(f'<html lang="fr"><head>{head}</head><body>{corps}</body></html>')
         return d
+    # Arabe (2026-12-06) : « لا يضع الموقع أي ملف تعريف ارتباط », « ولا يستخدم ملفات تعريف الارتباط ».
+    for p in ('لا يضع الموقع أي ملف تعريف ارتباط.', 'ولا يستخدم الموقع ملفات تعريف الارتباط.'):
+        assert NEGATION.search(p) and COOKIE_MOT.search(p), p
+    assert not NEGATION.search('يضع الموقع ملفات تعريف الارتباط.')
     cas = [
         ('GA4 conforme', site(tete % (gid, gid), priv_ok), 0),
         ('deux G-ID', site(tete % (gid, 'G-AUTRE00000'), priv_ok), 1),

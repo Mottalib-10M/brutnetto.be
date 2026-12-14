@@ -28,8 +28,7 @@ Les pages doivent alors dire vrai :
     jamais de bandeau ni de choix proposé : il n'y en a pas.
 
 Les pages rendent les deux états à la construction ({GA4_ID ? … : …}, {CLARITY_ID && …}) :
-elles restent exactes si GA4_ID ou CLARITY_ID changent. Sans GA4_ID, le script ne touche à
-rien (les textes en place sont exacts), sauf --force.
+elles restent exactes si GA4_ID ou CLARITY_ID changent.
 
 Ce qui est écrit, pour chaque langue gérée (fr, en, de, es, nl ; variantes fr-FR, fr-BE,
 fr-CH, fr-LU, fr-CA, de-DE, de-AT, de-CH, en-GB, en-IE, en-CA, en-AU, en-NZ, en-SG, en-US,
@@ -40,11 +39,18 @@ es-ES, nl-NL, nl-BE, et la variante européenne par défaut) :
     (ou « Cookies et données », « Personal data », « Datenschutz »…) est remplacée — le reste,
     propre au site, est gardé ; sinon une page type est écrite.
 Les chemins viennent de src/i18n/routes.ts (routes « privacy », « cookies », « terms »), la
-région de LANG_TAGS (site-config.ts). Une langue non gérée (it, pt, fi, sv, nb, da, pl, el, tr, id…)
+région de LANG_TAGS (site-config.ts). 2026-11-27 : it, sv, nb, da, fi, ko ajoutés (mêmes faits, à relire par un
+juriste natif) ; la LSSI-CE n'est citée que pour es-ES ; sans GA4_ID, les pages absentes ou déjà générées sont
+écrites (une page écrite à la main est gardée, sauf --force). Une langue non gérée (pt, pl, el, tr, id…)
 est signalée : ses pages se rédigent à la main sur le modèle français, avec les mêmes faits.
+2026-11-27 (D4, tramitecalc.com : aviso legal corrigé à la main récrit) : une page qui porte le marqueur
+« page relue à la main : ne pas régénérer » n'est jamais récrite, même avec --force (retirer le marqueur pour la régénérer).
 Turc et indonésien (2026-10-28) : non générés à dessein. Avec GA4, la KVKK (loi n° 6698, art. 9 :
 transfert à l'étranger par clauses types notifiées à l'Autorité) et l'UU PDP (loi n° 27/2022,
 art. 56) demandent des faits que l'éditeur doit établir avant qu'un texte type puisse les affirmer.
+Arabe (asaar*, 2026-12-06) : non généré non plus, pour la même raison. Les lois du Golfe (PDPL saoudienne, décret-loi
+fédéral 45/2021 des Émirats, loi koweïtienne, qatarie…) encadrent chacune le transfert à l'étranger à leur façon ; un
+texte type ne peut pas les affirmer sans ces faits. Les pages arabes se rédigent à la main (modèle : asaarkhaleej.com).
 
 Contrôle ensuite : npm run check (check-cookies.py vérifie GA4, consentement par défaut et
 pages légales). L'ancienne version (7 sites de la vague du 2026-10-05) est dans
@@ -58,6 +64,7 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 DRY = '--dry-run' in sys.argv
 FORCE = '--force' in sys.argv
 LAYOUT = '--layout' in sys.argv
+RELUE = 'page relue à la main : ne pas régénérer'
 TRAME_LAYOUT = os.path.expanduser('~/Documents/GitHub/_trame/_template/src/layouts/BaseLayout.astro')
 SITE = os.path.abspath(ARGS[0] if ARGS else '.')
 
@@ -220,7 +227,7 @@ T['fr'] = dict(
     <LegalIdentity lang={lang} />
     <p>Pour toute question relative à vos données : «MAIL». Aucun délégué à la protection des données n’a été désigné, les conditions de l’article 37 du RGPD n’étant pas réunies.</p>
     <h2>2. Vos saisies restent dans votre navigateur</h2>
-    <p>Les calculs du site sont exécutés par votre navigateur. Les montants, dates et situations que vous saisissez <strong>ne sont transmis à aucun serveur</strong>, ne sont enregistrés nulle part et ne sont rattachés à aucun identifiant. Le site ne demande ni compte, ni nom, ni adresse électronique. Un lien de partage reprend vos saisies dans l’adresse de la page : ne le transmettez qu’aux personnes de votre choix.</p>
+    <p>Les calculs du site sont exécutés par votre navigateur. Les montants, dates et situations que vous saisissez <strong>ne sont transmis à aucun serveur</strong>, ne sont rattachés à aucun identifiant et restent dans votre navigateur, qui peut les retenir d’une page à l’autre. Le site ne demande ni compte, ni nom, ni adresse électronique. Un lien de partage reprend vos saisies dans l’adresse de la page : ne le transmettez qu’aux personnes de votre choix.</p>
     <h2>3. Traitements réalisés</h2>
     <h3>Journaux de connexion de l’hébergeur</h3>
     <p>L’hébergeur enregistre, à chaque requête, l’adresse IP, la date et l’heure, la page demandée, le navigateur et la page de provenance. Finalité : sécurité du service et diagnostic des pannes. Base juridique : «B». Durée : celle de la politique de l’hébergeur.</p>
@@ -268,7 +275,7 @@ T['fr'] = dict(
     </>)}
     {CLARITY_ID && (<><h2>Microsoft Clarity, sans cookie</h2><p>La stabilité des pages est mesurée avec Microsoft Clarity en mode sans cookie : Clarity ne dépose aucun cookie, chaque page vue reçoit un identifiant à usage unique, le contenu des pages et vos saisies sont masqués. Bloquer <code>clarity.ms</code> l’arrête.</p></>)}
     <h2>Vos saisies</h2>
-    <p>Les calculs se font dans votre navigateur : ce que vous saisissez n’est envoyé à aucun serveur et disparaît à la fermeture de la page.</p>
+    <p>Les calculs se font dans votre navigateur : ce que vous saisissez n’est envoyé à aucun serveur ; le navigateur peut le retenir d’une page à l’autre, et l’effacement des données du site le supprime.</p>
     <p>Une question : «MAIL». Mise à jour : {LAST_UPDATED}.</p>""",
     terms_h2='Données personnelles et cookies',
     terms_sec="""    {GA4_ID ? (<p>Les saisies des calculateurs ne quittent pas votre navigateur. Le site dépose des cookies de mesure d’audience Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, 13 mois au plus), sans publicité{CLARITY_ID && ' ; la stabilité des pages est mesurée avec Microsoft Clarity, sans cookie'}. Détails, base juridique et moyens de vous y opposer : <a href={route('privacy', lang)}>politique de confidentialité</a> et page <a href={route('cookies', lang)}>cookies</a>.</p>) : (<p>Les saisies des calculateurs ne quittent pas votre navigateur et le site ne dépose aucun cookie{CLARITY_ID && ' ; la stabilité des pages est mesurée de façon anonyme avec Microsoft Clarity, sans cookie'}. Voir la <a href={route('privacy', lang)}>politique de confidentialité</a> et la page <a href={route('cookies', lang)}>cookies</a>.</p>)}""",
@@ -309,7 +316,7 @@ T['en'] = dict(
     <LegalIdentity lang={lang} />
     <p>For any question about your data: «MAIL». No data protection officer has been appointed, as the conditions of Article 37 GDPR are not met.</p>
     <h2>2. What you type stays in your browser</h2>
-    <p>The site’s calculations run in your browser. The amounts, dates and circumstances you enter <strong>are sent to no server</strong>, are stored nowhere and are linked to no identifier. The site asks for no account, name or email address. A share link carries your inputs in the page address: only send it to people you choose.</p>
+    <p>The site’s calculations run in your browser. The amounts, dates and circumstances you enter <strong>are sent to no server</strong>, are linked to no identifier and stay in your browser, which may remember them from one page to the next. The site asks for no account, name or email address. A share link carries your inputs in the page address: only send it to people you choose.</p>
     <h2>3. Processing carried out</h2>
     <h3>Host access logs</h3>
     <p>For each request the host records the IP address, date and time, the page requested, the browser and the referring page. Purpose: security of the service and fault diagnosis. Legal basis: «B». Retention: as set by the host’s own policy.</p>
@@ -357,7 +364,7 @@ T['en'] = dict(
     </>)}
     {CLARITY_ID && (<><h2>Microsoft Clarity, cookie-free</h2><p>Page stability is monitored with Microsoft Clarity in cookie-free mode: Clarity sets no cookies, each page view gets a single-use identifier, and page content and your inputs are masked. Blocking <code>clarity.ms</code> stops it.</p></>)}
     <h2>What you type</h2>
-    <p>Calculations run in your browser: what you enter is sent to no server and is gone when you close the page.</p>
+    <p>Calculations run in your browser: what you enter is sent to no server; your browser may remember it from one page to the next, and clearing the site’s data removes it.</p>
     <p>Questions: «MAIL». Last updated: {LAST_UPDATED}.</p>""",
     terms_h2='Personal data and cookies',
     terms_sec="""    {GA4_ID ? (<p>What you type in the calculators stays in your browser. The site sets Google Analytics audience measurement cookies (<code>_ga</code>, <code>_ga_«ID»</code>, 13 months at most), with no advertising{CLARITY_ID && '; page stability is monitored with Microsoft Clarity, cookie-free'}. Details, legal basis and how to object: <a href={route('privacy', lang)}>privacy policy</a> and <a href={route('cookies', lang)}>cookies</a> page.</p>) : (<p>What you type in the calculators stays in your browser and the site sets no cookies{CLARITY_ID && '; page stability is monitored anonymously with Microsoft Clarity, cookie-free'}. See the <a href={route('privacy', lang)}>privacy policy</a> and the <a href={route('cookies', lang)}>cookies</a> page.</p>)}""",
@@ -398,7 +405,7 @@ T['de'] = dict(
     <LegalIdentity lang={lang} />
     <p>Fragen zu Ihren Daten: «MAIL». Ein Datenschutzbeauftragter ist nicht benannt, da die Voraussetzungen des Art. 37 DSGVO nicht vorliegen.</p>
     <h2>2. Ihre Eingaben bleiben im Browser</h2>
-    <p>Die Berechnungen laufen in Ihrem Browser. Beträge, Daten und Angaben zu Ihrer Situation <strong>werden an keinen Server übertragen</strong>, nirgends gespeichert und keiner Kennung zugeordnet. Die Seite verlangt weder Konto noch Namen noch E-Mail-Adresse. Ein Teilen-Link enthält Ihre Eingaben in der Adresse der Seite: Geben Sie ihn nur an Personen Ihrer Wahl weiter.</p>
+    <p>Die Berechnungen laufen in Ihrem Browser. Beträge, Daten und Angaben zu Ihrer Situation <strong>werden an keinen Server übertragen</strong>, keiner Kennung zugeordnet und bleiben in Ihrem Browser, der sie sich von Seite zu Seite merken kann. Die Seite verlangt weder Konto noch Namen noch E-Mail-Adresse. Ein Teilen-Link enthält Ihre Eingaben in der Adresse der Seite: Geben Sie ihn nur an Personen Ihrer Wahl weiter.</p>
     <h2>3. Verarbeitungen</h2>
     <h3>Server-Logs des Hosters</h3>
     <p>Der Hoster speichert bei jedem Abruf IP-Adresse, Datum und Uhrzeit, die abgerufene Seite, den Browser und die verweisende Seite. Zweck: Sicherheit des Dienstes und Fehlerdiagnose. Rechtsgrundlage: «B». Dauer: nach den Richtlinien des Hosters.</p>
@@ -446,7 +453,7 @@ T['de'] = dict(
     </>)}
     {CLARITY_ID && (<><h2>Microsoft Clarity, ohne Cookies</h2><p>Die Stabilität der Seiten wird mit Microsoft Clarity im cookiefreien Modus gemessen: Clarity setzt keine Cookies, jeder Seitenaufruf erhält eine Einmal-Kennung, Seiteninhalt und Ihre Eingaben sind maskiert. Wer <code>clarity.ms</code> blockiert, stoppt die Messung.</p></>)}
     <h2>Ihre Eingaben</h2>
-    <p>Die Berechnungen laufen in Ihrem Browser: Was Sie eingeben, geht an keinen Server und ist nach dem Schließen der Seite verschwunden.</p>
+    <p>Die Berechnungen laufen in Ihrem Browser: Was Sie eingeben, geht an keinen Server; Ihr Browser kann es sich von Seite zu Seite merken, und beim Löschen der Websitedaten verschwindet es.</p>
     <p>Fragen: «MAIL». Stand: {LAST_UPDATED}.</p>""",
     terms_h2='Datenschutz und Cookies',
     terms_sec="""    {GA4_ID ? (<p>Ihre Eingaben in den Rechnern verlassen Ihren Browser nicht. Die Seite setzt Cookies der Reichweitenmessung von Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, höchstens 13 Monate), ohne Werbung{CLARITY_ID && '; die Stabilität der Seiten wird mit Microsoft Clarity ohne Cookies gemessen'}. Einzelheiten, Rechtsgrundlage und Widerspruch: <a href={route('privacy', lang)}>Datenschutzerklärung</a> und Seite <a href={route('cookies', lang)}>Cookies</a>.</p>) : (<p>Ihre Eingaben in den Rechnern verlassen Ihren Browser nicht, und die Seite setzt keine Cookies{CLARITY_ID && '; die Stabilität der Seiten wird anonym mit Microsoft Clarity ohne Cookies gemessen'}. Siehe <a href={route('privacy', lang)}>Datenschutzerklärung</a> und Seite <a href={route('cookies', lang)}>Cookies</a>.</p>)}""",
@@ -487,7 +494,7 @@ T['es'] = dict(
     <LegalIdentity lang={lang} />
     <p>Para cualquier pregunta sobre sus datos: «MAIL». No se ha designado delegado de protección de datos, al no darse las condiciones del artículo 37 del RGPD.</p>
     <h2>2. Lo que introduce se queda en su navegador</h2>
-    <p>Los cálculos se ejecutan en su navegador. Los importes, fechas y circunstancias que introduce <strong>no se envían a ningún servidor</strong>, no se guardan en ningún sitio y no se asocian a ningún identificador. El sitio no pide cuenta, nombre ni correo electrónico. Un enlace para compartir incluye sus datos en la dirección de la página: compártalo solo con quien usted elija.</p>
+    <p>Los cálculos se ejecutan en su navegador. Los importes, fechas y circunstancias que introduce <strong>no se envían a ningún servidor</strong>, no se asocian a ningún identificador y se quedan en su navegador, que puede recordarlos de una página a otra. El sitio no pide cuenta, nombre ni correo electrónico. Un enlace para compartir incluye sus datos en la dirección de la página: compártalo solo con quien usted elija.</p>
     <h2>3. Tratamientos realizados</h2>
     <h3>Registros del alojamiento</h3>
     <p>El proveedor de alojamiento registra en cada petición la dirección IP, la fecha y la hora, la página solicitada, el navegador y la página de procedencia. Finalidad: seguridad del servicio y diagnóstico de averías. Base jurídica: «B». Plazo: el de la política del proveedor.</p>
@@ -535,7 +542,7 @@ T['es'] = dict(
     </>)}
     {CLARITY_ID && (<><h2>Microsoft Clarity, sin cookies</h2><p>La estabilidad de las páginas se mide con Microsoft Clarity en modo sin cookies: Clarity no instala cookies, cada página vista recibe un identificador de un solo uso y el contenido y sus datos quedan ocultos. Bloquear <code>clarity.ms</code> la detiene.</p></>)}
     <h2>Lo que introduce</h2>
-    <p>Los cálculos se hacen en su navegador: lo que introduce no se envía a ningún servidor y desaparece al cerrar la página.</p>
+    <p>Los cálculos se hacen en su navegador: lo que introduce no se envía a ningún servidor; el navegador puede recordarlo de una página a otra y se elimina al borrar los datos del sitio.</p>
     <p>Preguntas: «MAIL». Última actualización: {LAST_UPDATED}.</p>""",
     terms_h2='Datos personales y cookies',
     terms_sec="""    {GA4_ID ? (<p>Lo que introduce en las calculadoras no sale de su navegador. El sitio instala cookies de medición de audiencia de Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, 13 meses como máximo), sin publicidad{CLARITY_ID && '; la estabilidad de las páginas se mide con Microsoft Clarity, sin cookies'}. Detalles, base jurídica y cómo oponerse: <a href={route('privacy', lang)}>política de privacidad</a> y página de <a href={route('cookies', lang)}>cookies</a>.</p>) : (<p>Lo que introduce en las calculadoras no sale de su navegador y el sitio no instala cookies{CLARITY_ID && '; la estabilidad de las páginas se mide de forma anónima con Microsoft Clarity, sin cookies'}. Véase la <a href={route('privacy', lang)}>política de privacidad</a> y la página de <a href={route('cookies', lang)}>cookies</a>.</p>)}""",
@@ -576,7 +583,7 @@ T['nl'] = dict(
     <LegalIdentity lang={lang} />
     <p>Vragen over uw gegevens: «MAIL». Er is geen functionaris voor gegevensbescherming aangesteld, omdat niet aan de voorwaarden van artikel 37 AVG is voldaan.</p>
     <h2>2. Uw invoer blijft in uw browser</h2>
-    <p>De berekeningen draaien in uw browser. Bedragen, data en omstandigheden die u invult <strong>worden naar geen enkele server gestuurd</strong>, nergens opgeslagen en aan geen enkele identificatie gekoppeld. De site vraagt geen account, naam of e-mailadres. Een deellink bevat uw invoer in het adres van de pagina: stuur hem alleen naar mensen die u kiest.</p>
+    <p>De berekeningen draaien in uw browser. Bedragen, data en omstandigheden die u invult <strong>worden naar geen enkele server gestuurd</strong>, aan geen enkele identificatie gekoppeld en blijven in uw browser, die ze van pagina tot pagina kan onthouden. De site vraagt geen account, naam of e-mailadres. Een deellink bevat uw invoer in het adres van de pagina: stuur hem alleen naar mensen die u kiest.</p>
     <h2>3. Verwerkingen</h2>
     <h3>Serverlogs van de host</h3>
     <p>De host legt bij elk verzoek het IP-adres, de datum en tijd, de opgevraagde pagina, de browser en de verwijzende pagina vast. Doel: beveiliging van de dienst en storingsonderzoek. Grondslag: «B». Bewaartermijn: volgens het beleid van de host.</p>
@@ -624,7 +631,7 @@ T['nl'] = dict(
     </>)}
     {CLARITY_ID && (<><h2>Microsoft Clarity, zonder cookies</h2><p>De stabiliteit van de pagina’s wordt gemeten met Microsoft Clarity in de modus zonder cookies: Clarity plaatst geen cookies, elke paginaweergave krijgt een eenmalige code en de inhoud en uw invoer worden afgeschermd. Wie <code>clarity.ms</code> blokkeert, stopt de meting.</p></>)}
     <h2>Wat u invult</h2>
-    <p>De berekeningen gebeuren in uw browser: wat u invult gaat naar geen enkele server en is weg zodra u de pagina sluit.</p>
+    <p>De berekeningen gebeuren in uw browser: wat u invult gaat naar geen enkele server; uw browser kan het van pagina tot pagina onthouden, en als u de sitegegevens wist, is het weg.</p>
     <p>Vragen: «MAIL». Laatst bijgewerkt: {LAST_UPDATED}.</p>""",
     terms_h2='Persoonsgegevens en cookies',
     terms_sec="""    {GA4_ID ? (<p>Wat u in de rekenhulpen invult, verlaat uw browser niet. De site plaatst cookies voor bezoekersmeting van Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, hoogstens 13 maanden), zonder advertenties{CLARITY_ID && '; de stabiliteit van de pagina’s wordt gemeten met Microsoft Clarity, zonder cookies'}. Details, grondslag en bezwaar: <a href={route('privacy', lang)}>privacyverklaring</a> en pagina <a href={route('cookies', lang)}>cookies</a>.</p>) : (<p>Wat u in de rekenhulpen invult, verlaat uw browser niet en de site plaatst geen cookies{CLARITY_ID && '; de stabiliteit van de pagina’s wordt anoniem gemeten met Microsoft Clarity, zonder cookies'}. Zie de <a href={route('privacy', lang)}>privacyverklaring</a> en de pagina <a href={route('cookies', lang)}>cookies</a>.</p>)}""",
@@ -649,12 +656,614 @@ T['nl'] = dict(
     <p>Frans recht. Bij gebreke van een minnelijke regeling zijn de rechters van {LEGAL.jurisdiction} bevoegd. Laatst bijgewerkt: {LAST_UPDATED}.</p>""",
 )
 
+
+# --------------------------------------------------------------------------- #
+# 2026-11-27 (défauts 20 et 22) : sv, nb, da, fi, it, ko. Mêmes faits que fr/en ; textes à relire par un juriste
+# natif (voir reports/trame-2026-11-27/ETAT-D2.md).
+# --------------------------------------------------------------------------- #
+# Pages légales types : suédois (sv), norvégien bokmål (nb), danois (da), finnois (fi).
+# Même forme que REG / T / SECTION_DONNEES de _template/scripts/gen-legal-pages.py.
+# À relire par un juriste natif avant mise en ligne.
+
+REG_NORD = {
+    'sv': {
+        'SE': dict(loi=' och lagen (2018:218) med kompletterande bestämmelser till EU:s dataskyddsförordning', base='',
+                   aut=' I Sverige kan du också vända dig till Integritetsskyddsmyndigheten (IMY).'),
+        'FI': dict(loi=' och dataskyddslagen (1050/2018)', base='',
+                   aut=' I Finland kan du också vända dig till dataombudsmannens byrå.'),
+        '': dict(loi='', base='', aut=''),
+    },
+    'nb': {
+        'NO': dict(loi=' og personopplysningsloven (lov 15. juni 2018 nr. 38)', base='',
+                   aut=' I Norge kan du også klage til Datatilsynet.'),
+        '': dict(loi='', base='', aut=''),
+    },
+    'da': {
+        'DK': dict(loi=' og databeskyttelsesloven (lov nr. 502 af 23. maj 2018)', base='',
+                   aut=' I Danmark kan du også klage til Datatilsynet.'),
+        '': dict(loi='', base='', aut=''),
+    },
+    'fi': {
+        'FI': dict(loi=' ja tietosuojalain (1050/2018)', base='',
+                   aut=' Suomessa voit kääntyä myös tietosuojavaltuutetun toimiston puoleen.'),
+        '': dict(loi='', base='', aut=''),
+    },
+}
+
+T_NORD = {}
+
+T_NORD['sv'] = dict(
+    bc=dict(privacy='Integritet', cookies='Cookies', terms='Juridisk information'),
+    title=dict(privacy='Integritetspolicy', cookies='Cookies', terms='Juridisk information'),
+    desc=dict(
+        privacy_ga='Besöksmätning med Google Analytics och cookies, utan reklam; uppgifter stannar i webbläsaren; webbhotellets loggar; dina rättigheter och tillsynsmyndigheten.',
+        privacy_no='Dina uppgifter stannar i webbläsaren, inga cookies, webbhotellets loggar: hur webbplatsen behandlar personuppgifter, dina rättigheter och tillsynsmyndigheten.',
+        cookies_ga='Cookies för besöksmätning med Google Analytics och inga andra: namn, ändamål, en livslängd på högst 13 månader, leverantör och hur du invänder.',
+        cookies_no='Webbplatsen använder inga cookies: det du skriver stannar i din webbläsare och ingenting sparas på din enhet efter besöket.',
+        terms='Utgivare, ansvarig för innehållet, webbhotell, ingen rådgivning, immateriella rättigheter, personuppgifter och tillämplig lag för webbplatsen.'),
+    base='utgivarens berättigade intresse (artikel 6.1 f i dataskyddsförordningen«BASE»)',
+    privacy="""    <h1>Integritetspolicy</h1>
+    <p>Den här sidan beskriver hur personuppgifter behandlas när du använder {SITE_URL}, i enlighet med artiklarna 12–14 i förordning (EU) 2016/679 (dataskyddsförordningen, GDPR)«LOI».</p>
+    <h2>1. Personuppgiftsansvarig</h2>
+    <LegalIdentity lang={lang} />
+    <p>Frågor om dina uppgifter: «MAIL». Något dataskyddsombud har inte utsetts, eftersom villkoren i artikel 37 i dataskyddsförordningen inte är uppfyllda.</p>
+    <h2>2. Det du skriver stannar i din webbläsare</h2>
+    <p>Webbplatsens beräkningar körs i din webbläsare. De belopp, datum och förhållanden du anger <strong>skickas inte till någon server</strong>, sparas ingenstans och kopplas inte till någon identifierare. Webbplatsen kräver inget konto, inget namn och ingen e-postadress. En delningslänk innehåller dina uppgifter i sidans adress: skicka den bara till personer du själv väljer.</p>
+    <h2>3. Behandlingar</h2>
+    <h3>Webbhotellets åtkomstloggar</h3>
+    <p>Vid varje förfrågan registrerar webbhotellet IP-adress, datum och tid, den begärda sidan, webbläsaren och den hänvisande sidan. Ändamål: tjänstens säkerhet och felsökning. Rättslig grund: «B». Lagringstid: enligt webbhotellets egen policy.</p>
+    {GA4_ID ? (<>
+    <h3>Besöksmätning med Google Analytics</h3>
+    <p>Webbplatsen använder Google Analytics 4 för att räkna besök och se vilka sidor som är till nytta: visade sidor, hänvisande sida, besökets längd, typ av enhet och webbläsare samt ungefärligt land och ungefärlig ort. För detta placerar Google Analytics två cookies på din enhet: <code>_ga</code>, som skiljer besökare åt med en slumpmässig identifierare, och <code>_ga_«ID»</code>, som håller reda på besökets status. Deras livslängd är inställd på högst 13 månader (390 dagar) och förlängs inte vid varje besök; Googles standard är 2 år.</p>
+    <p>IP-adressen anonymiseras: Google Analytics 4 varken loggar eller lagrar den, utan använder den bara vid insamlingen för att härleda ungefärligt land och ungefärlig ort. Sidadressen som skickas till Google Analytics rensas från parametrar, så uppgifterna i en delningslänk följer inte med. Webbplatsen visar ingen reklam: annonslagring, annonsdata om användare, anpassade annonser och Google-signaler är avstängda, och mätdata delas inte med någon annonsör.</p>
+    <p>Ändamål: besöksmätning. Rättslig grund: «B». Leverantör: «GOOGLE», Irland. Lagring hos Google: 14 månader för uppgifter på besöks- och identifierarnivå, därefter radering; endast anonyma summor finns kvar.</p>
+    </>) : (<>
+    <h3>Ingen besöksmätning</h3>
+    <p>Webbplatsen använder inga cookies och inga verktyg för analys eller reklam.</p>
+    </>)}
+    {CLARITY_ID && (<>
+    <h3>Teknisk stabilitetsmätning med Microsoft Clarity, utan cookies</h3>
+    <p>För att upptäcka fel, långsamma sidor och knappar som inte reagerar använder webbplatsen Microsoft Clarity i cookiefritt läge: Clarity placerar inga cookies, varje sidvisning får en egen identifierare och sidtext och dina uppgifter maskeras. Clarity tar emot sidans struktur, klick, skrollning, enhetstyp, laddningstider och fel. Ändamål: webbplatsens stabilitet. Rättslig grund: «B». Leverantör: «MS», Irland. Lagring: 30 dagar för sidinspelningar, högst 13 månader för sammanställda uppgifter.</p>
+    </>)}
+    <h3>Meddelanden du skickar oss</h3>
+    <p>Om du skriver till kontaktadressen sparas din e-postadress och ditt meddelande så länge som behövs för att svara och, i förekommande fall, rätta ett fel, och raderas senast tre år efter den senaste kontakten. Rättslig grund: «B».</p>
+    <h2>4. Mottagare</h2>
+    <p>Inga uppgifter säljs, hyrs ut eller lämnas vidare. Tillgång har endast webbhotellet{GA4_ID && ', Google Ireland Limited för Google Analytics'}{CLARITY_ID && ', Microsoft Ireland Operations Limited för Clarity'}, i egenskap av personuppgiftsbiträden enligt artikel 28 i dataskyddsförordningen. Inga annonsnätverk är verksamma på webbplatsen.</p>
+    <h2>5. Överföringar utanför EU/EES</h2>
+    <p>Webbhotellets loggar kan behandlas i USA.{GA4_ID && ' Uppgifter från Google Analytics kan överföras till Google LLC i USA.'}{CLARITY_ID && ' Uppgifter från Clarity kan överföras till Microsoft Corporation i USA.'} Överföringarna grundas på EU–U.S. Data Privacy Framework och Europeiska kommissionens standardavtalsklausuler.</p>
+«SITE»    <h2>6. Dina rättigheter</h2>
+    <p>Du har rätt till tillgång, rättelse, radering, begränsning, invändning och dataportabilitet enligt artiklarna 15–22 i dataskyddsförordningen. Skriv till «MAIL»; vi svarar inom en månad. Eftersom det inte finns några användarkonton har vi oftast inga uppgifter som identifierar dig, och då meddelar vi dig det.</p>
+    {GA4_ID && (<p>För att invända mot besöksmätningen utan att skriva till oss: blockera eller radera cookies i webbläsarens inställningar, eller installera <a href="«OPTOUT»" «EXT»>webbläsartillägget för att välja bort Google Analytics</a>. Webbplatsen fungerar på samma sätt.</p>)}
+    {CLARITY_ID && (<p>För stabilitetsmätningen: blockera domänen <code>clarity.ms</code> i webbläsaren eller med en innehållsblockerare.</p>)}
+    <p>Du kan lämna in ett klagomål till tillsynsmyndigheten: {LEGAL.supervisoryAuthority} (<a href={LEGAL.supervisoryAuthorityUrl} «EXT»>{LEGAL.supervisoryAuthorityUrl}</a>).«AUT»</p>
+    <h2>7. Inget automatiserat beslutsfattande</h2>
+    <p>Ett beräkningsresultat är en uppskattning som tas fram på din begäran, utifrån dina uppgifter, i din webbläsare. Det har ingen rättslig verkan och är inte ett automatiserat beslut enligt artikel 22 i dataskyddsförordningen. Ingen profilering förekommer.</p>
+    <p>Se även sidan om <a href={route('cookies', lang)}>cookies</a>. Senast uppdaterad: {LAST_UPDATED}.</p>""",
+    cookies="""    <h1>Cookies</h1>
+    {GA4_ID ? (<>
+    <p>Webbplatsen använder cookies för besöksmätning med Google Analytics och endast dessa: inga reklamcookies, inga cookies från sociala medier. Behandlingen beskrivs i detalj i <a href={route('privacy', lang)}>integritetspolicyn</a>.</p>
+    <h2>Cookies som används</h2>
+    <table><thead><tr><th>Namn</th><th>Leverantör</th><th>Ändamål</th><th>Livslängd</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Skilja besökare åt med en slumpmässig identifierare</td><td>högst 13 månader (390 dagar)</td></tr>
+    <tr><td><code>_ga_«ID»</code></td><td>Google Analytics</td><td>Hålla reda på det pågående besökets status</td><td>högst 13 månader (390 dagar)</td></tr>
+    </tbody></table>
+    <p>Livslängderna förlängs inte vid varje besök; Googles standard är 2 år och webbplatsen förkortar den. Ändamål: besöksmätning (visade sidor, hänvisning, enhet, ungefärligt land). IP-adressen anonymiseras: Google Analytics 4 varken loggar eller lagrar den. Ingen reklam och ingen delning för reklamändamål: annonslagring, anpassade annonser och Google-signaler är avstängda.</p>
+    <p>Leverantör: «GOOGLE», Irland. Uppgifter kan överföras till Google LLC i USA med stöd av EU–U.S. Data Privacy Framework och Europeiska kommissionens standardavtalsklausuler. Lagring hos Google: 14 månader. Rättslig grund: «B».</p>
+    <h2>Invända mot dessa cookies</h2>
+    <p>Blockera eller radera cookies i webbläsarens inställningar, eller installera <a href="«OPTOUT»" «EXT»>webbläsartillägget för att välja bort Google Analytics</a>. Webbplatsen och dess räknare fungerar på samma sätt.</p>
+    </>) : (<>
+    <p>Webbplatsen <strong>använder inga cookies</strong>. Behandlingen beskrivs i detalj i <a href={route('privacy', lang)}>integritetspolicyn</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity, utan cookies</h2><p>Sidornas stabilitet mäts med Microsoft Clarity i cookiefritt läge: Clarity placerar inga cookies, varje sidvisning får en engångsidentifierare och sidinnehåll och dina uppgifter maskeras. Att blockera <code>clarity.ms</code> stoppar mätningen.</p></>)}
+    <h2>Det du skriver</h2>
+    <p>Beräkningarna görs i din webbläsare: det du anger skickas inte till någon server och försvinner när du stänger sidan.</p>
+    <p>Frågor: «MAIL». Senast uppdaterad: {LAST_UPDATED}.</p>""",
+    terms_h2='Personuppgifter och cookies',
+    terms_sec="""    {GA4_ID ? (<p>Det du skriver i räknarna stannar i din webbläsare. Webbplatsen använder cookies för besöksmätning med Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, högst 13 månader), utan reklam{CLARITY_ID && '; sidornas stabilitet mäts med Microsoft Clarity, utan cookies'}. Detaljer, rättslig grund och hur du invänder: <a href={route('privacy', lang)}>integritetspolicy</a> och sidan om <a href={route('cookies', lang)}>cookies</a>.</p>) : (<p>Det du skriver i räknarna stannar i din webbläsare och webbplatsen använder inga cookies{CLARITY_ID && '; sidornas stabilitet mäts anonymt med Microsoft Clarity, utan cookies'}. Se <a href={route('privacy', lang)}>integritetspolicyn</a> och sidan om <a href={route('cookies', lang)}>cookies</a>.</p>)}""",
+    terms="""    <h1>Juridisk information</h1>
+    <p>Uppgifter om utgivaren av {SITE_URL} och villkoren för användningen av webbplatsen.</p>
+    <h2>Utgivare</h2>
+    <LegalIdentity lang={lang} />
+    <p>Ansvarig för innehållet: {AUTHOR_NAME}, som ansvarar för det innehåll som publiceras på {SITE_URL}.</p>
+    <h2>Webbhotell</h2>
+    <LegalIdentity mode="hosting" lang={lang} />
+    <h2>Webbplatsens syfte och ingen rådgivning</h2>
+    <p>Webbplatsen erbjuder kostnadsfria räknare och guider i informationssyfte. Resultaten är uppskattningar som bygger på de officiella regler och belopp som anges på varje sida; de utgör varken personlig rådgivning, ett beslut eller ett åtagande från någon myndighet. Metod och begränsningar: <a href={route('method', lang)}>metod</a>.</p>
+    <h2>Ansvarsbegränsning</h2>
+    <p>Parametrarna uppdateras och beräkningarna kontrolleras mot referensfall, utan garanti för att fel inte förekommer. Utgivaren ansvarar inte för ett beslut som fattas enbart på grundval av en uppskattning. Rapportera fel via <a href={route('contact', lang)}>kontaktsidan</a>.</p>
+    <h2>Immateriella rättigheter</h2>
+    <p>Texter, formgivning och kod tillhör utgivaren; korta citat med en länk till originalsidan är tillåtna.</p>
+    <h2>«H2»</h2>
+«SEC»
+    <h2>Anmälan av olagligt innehåll</h2>
+    <p>Anmäl olagligt innehåll till «MAIL» och ange sidans adress och skälet.</p>
+    <h2>Tillämplig lag</h2>
+    <p>Fransk lag tillämpas. Om en tvist inte kan lösas i godo är domstolarna i {LEGAL.jurisdiction} behöriga. Senast uppdaterad: {LAST_UPDATED}.</p>""",
+)
+
+T_NORD['nb'] = dict(
+    bc=dict(privacy='Personvern', cookies='Informasjonskapsler', terms='Juridisk informasjon'),
+    title=dict(privacy='Personvernerklæring', cookies='Informasjonskapsler', terms='Juridisk informasjon'),
+    desc=dict(
+        privacy_ga='Besøksmåling med Google Analytics og informasjonskapsler, uten reklame; data blir i nettleseren; serverlogger; dine rettigheter og tilsynsmyndigheten.',
+        privacy_no='Det du skriver blir i nettleseren, ingen informasjonskapsler, serverlogger: hvordan nettstedet behandler data, dine rettigheter og tilsynsmyndigheten.',
+        cookies_ga='Informasjonskapsler for besøksmåling med Google Analytics og ingen andre: navn, formål, levetid på høyst 13 måneder, leverandør og hvordan du protesterer.',
+        cookies_no='Nettstedet bruker ingen informasjonskapsler: det du skriver, blir i nettleseren din, og ingenting lagres på enheten din.',
+        terms='Utgiver, ansvarlig for innholdet, driftsleverandør, ingen rådgivning, opphavsrett, personopplysninger og lovvalg for dette nettstedet.'),
+    base='utgiverens berettigede interesse (personvernforordningen artikkel 6 nr. 1 bokstav f«BASE»)',
+    privacy="""    <h1>Personvernerklæring</h1>
+    <p>Denne siden beskriver behandlingen av personopplysninger knyttet til bruken av {SITE_URL}, i samsvar med artikkel 12 til 14 i forordning (EU) 2016/679 (personvernforordningen, GDPR)«LOI».</p>
+    <h2>1. Behandlingsansvarlig</h2>
+    <LegalIdentity lang={lang} />
+    <p>Spørsmål om dine opplysninger: «MAIL». Det er ikke utnevnt noe personvernombud, ettersom vilkårene i personvernforordningen artikkel 37 ikke er oppfylt.</p>
+    <h2>2. Det du skriver, blir i nettleseren din</h2>
+    <p>Nettstedets beregninger utføres i nettleseren din. Beløpene, datoene og forholdene du oppgir, <strong>sendes ikke til noen server</strong>, lagres ingen steder og knyttes ikke til noen identifikator. Nettstedet ber ikke om konto, navn eller e-postadresse. En delingslenke inneholder det du har skrevet, i sidens adresse: send den bare til personer du selv velger.</p>
+    <h2>3. Behandlinger</h2>
+    <h3>Driftsleverandørens tilgangslogger</h3>
+    <p>For hver forespørsel registrerer driftsleverandøren IP-adresse, dato og klokkeslett, siden som ble forespurt, nettleseren og den henvisende siden. Formål: tjenestens sikkerhet og feilsøking. Behandlingsgrunnlag: «B». Lagringstid: etter driftsleverandørens egne retningslinjer.</p>
+    {GA4_ID ? (<>
+    <h3>Besøksmåling med Google Analytics</h3>
+    <p>Nettstedet bruker Google Analytics 4 til å telle besøk og se hvilke sider som er nyttige: viste sider, henvisende side, besøkets varighet, type enhet og nettleser samt omtrentlig land og by. For å gjøre dette lagrer Google Analytics to informasjonskapsler på enheten din: <code>_ga</code>, som skiller besøkende fra hverandre med en tilfeldig identifikator, og <code>_ga_«ID»</code>, som holder rede på besøkets status. Levetiden deres er satt til høyst 13 måneder (390 dager) og forlenges ikke ved hvert besøk; Googles standard er 2 år.</p>
+    <p>IP-adressen anonymiseres: Google Analytics 4 verken logger eller lagrer den, men bruker den bare ved innsamlingen til å utlede omtrentlig land og by. Sideadressen som sendes til Google Analytics, fjernes for parametere, slik at det som ligger i en delingslenke, ikke følger med. Nettstedet viser ingen reklame: annonselagring, annonsedata om brukere, tilpassede annonser og Google-signaler er slått av, og måledata deles ikke med noen annonsør.</p>
+    <p>Formål: besøksmåling. Behandlingsgrunnlag: «B». Leverandør: «GOOGLE», Irland. Lagring hos Google: 14 måneder for data på besøks- og identifikatornivå, deretter sletting; bare anonyme totaler blir igjen.</p>
+    </>) : (<>
+    <h3>Ingen besøksmåling</h3>
+    <p>Nettstedet bruker ingen informasjonskapsler og ingen verktøy for analyse eller reklame.</p>
+    </>)}
+    {CLARITY_ID && (<>
+    <h3>Teknisk stabilitetsmåling med Microsoft Clarity, uten informasjonskapsler</h3>
+    <p>For å oppdage feil, trege sider og knapper som ikke reagerer, bruker nettstedet Microsoft Clarity i modus uten informasjonskapsler: Clarity lagrer ingen informasjonskapsler, hver sidevisning får sin egen identifikator, og sidetekst og det du skriver, maskeres. Clarity mottar sidens struktur, klikk, rulling, enhetstype, lastetider og feil. Formål: nettstedets stabilitet. Behandlingsgrunnlag: «B». Leverandør: «MS», Irland. Lagring: 30 dager for sideopptak, høyst 13 måneder for sammenstilte data.</p>
+    </>)}
+    <h3>Meldinger du sender oss</h3>
+    <p>Hvis du skriver til kontaktadressen, lagres e-postadressen din og meldingen så lenge det er nødvendig for å svare og eventuelt rette en feil, og slettes senest tre år etter siste kontakt. Behandlingsgrunnlag: «B».</p>
+    <h2>4. Mottakere</h2>
+    <p>Ingen opplysninger selges, leies ut eller gis videre. Tilgang har bare driftsleverandøren{GA4_ID && ', Google Ireland Limited for Google Analytics'}{CLARITY_ID && ', Microsoft Ireland Operations Limited for Clarity'}, som databehandlere etter personvernforordningen artikkel 28. Ingen annonsenettverk er aktive på nettstedet.</p>
+    <h2>5. Overføring utenfor EØS</h2>
+    <p>Driftsleverandørens logger kan behandles i USA.{GA4_ID && ' Data fra Google Analytics kan overføres til Google LLC i USA.'}{CLARITY_ID && ' Data fra Clarity kan overføres til Microsoft Corporation i USA.'} Overføringene bygger på EU–U.S. Data Privacy Framework og EU-kommisjonens standard personvernbestemmelser (standardavtaler).</p>
+«SITE»    <h2>6. Dine rettigheter</h2>
+    <p>Du har rett til innsyn, retting, sletting, begrensning, protest og dataportabilitet etter personvernforordningen artikkel 15 til 22. Skriv til «MAIL»; vi svarer innen én måned. Siden det ikke finnes brukerkontoer, har vi som regel ingen opplysninger som identifiserer deg, og det vil vi i så fall si fra om.</p>
+    {GA4_ID && (<p>Slik protesterer du mot besøksmålingen uten å skrive til oss: blokker eller slett informasjonskapsler i nettleserinnstillingene, eller installer <a href="«OPTOUT»" «EXT»>nettlesertillegget for å reservere deg mot Google Analytics</a>. Nettstedet fungerer på samme måte.</p>)}
+    {CLARITY_ID && (<p>For stabilitetsmålingen: blokker domenet <code>clarity.ms</code> i nettleseren eller med en innholdsblokkerer.</p>)}
+    <p>Du kan klage til tilsynsmyndigheten: {LEGAL.supervisoryAuthority} (<a href={LEGAL.supervisoryAuthorityUrl} «EXT»>{LEGAL.supervisoryAuthorityUrl}</a>).«AUT»</p>
+    <h2>7. Ingen automatiserte avgjørelser</h2>
+    <p>Et beregningsresultat er et anslag som lages på din forespørsel, ut fra det du har skrevet, i nettleseren din. Det har ingen rettsvirkning og er ikke en automatisert avgjørelse etter personvernforordningen artikkel 22. Det foretas ingen profilering.</p>
+    <p>Se også siden om <a href={route('cookies', lang)}>informasjonskapsler</a>. Sist oppdatert: {LAST_UPDATED}.</p>""",
+    cookies="""    <h1>Informasjonskapsler</h1>
+    {GA4_ID ? (<>
+    <p>Nettstedet bruker informasjonskapsler for besøksmåling med Google Analytics og bare disse: ingen reklamekapsler, ingen kapsler fra sosiale medier. Behandlingen er beskrevet i detalj i <a href={route('privacy', lang)}>personvernerklæringen</a>.</p>
+    <h2>Informasjonskapsler som brukes</h2>
+    <table><thead><tr><th>Navn</th><th>Leverandør</th><th>Formål</th><th>Levetid</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Skille besøkende fra hverandre med en tilfeldig identifikator</td><td>høyst 13 måneder (390 dager)</td></tr>
+    <tr><td><code>_ga_«ID»</code></td><td>Google Analytics</td><td>Holde rede på statusen til det pågående besøket</td><td>høyst 13 måneder (390 dager)</td></tr>
+    </tbody></table>
+    <p>Levetidene forlenges ikke ved hvert besøk; Googles standard er 2 år, og nettstedet forkorter den. Formål: besøksmåling (viste sider, henvisning, enhet, omtrentlig land). IP-adressen anonymiseres: Google Analytics 4 verken logger eller lagrer den. Ingen reklame og ingen deling til reklameformål: annonselagring, tilpassede annonser og Google-signaler er slått av.</p>
+    <p>Leverandør: «GOOGLE», Irland. Data kan overføres til Google LLC i USA på grunnlag av EU–U.S. Data Privacy Framework og EU-kommisjonens standard personvernbestemmelser (standardavtaler). Lagring hos Google: 14 måneder. Behandlingsgrunnlag: «B».</p>
+    <h2>Protestere mot disse informasjonskapslene</h2>
+    <p>Blokker eller slett informasjonskapsler i nettleserinnstillingene, eller installer <a href="«OPTOUT»" «EXT»>nettlesertillegget for å reservere deg mot Google Analytics</a>. Nettstedet og kalkulatorene fungerer på samme måte.</p>
+    </>) : (<>
+    <p>Nettstedet <strong>bruker ingen informasjonskapsler</strong>. Behandlingen er beskrevet i detalj i <a href={route('privacy', lang)}>personvernerklæringen</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity, uten informasjonskapsler</h2><p>Sidenes stabilitet måles med Microsoft Clarity i modus uten informasjonskapsler: Clarity lagrer ingen informasjonskapsler, hver sidevisning får en engangsidentifikator, og sideinnhold og det du skriver, maskeres. Blokkerer du <code>clarity.ms</code>, stanses målingen.</p></>)}
+    <h2>Det du skriver</h2>
+    <p>Beregningene skjer i nettleseren din: det du oppgir, sendes ikke til noen server og forsvinner når du lukker siden.</p>
+    <p>Spørsmål: «MAIL». Sist oppdatert: {LAST_UPDATED}.</p>""",
+    terms_h2='Personopplysninger og informasjonskapsler',
+    terms_sec="""    {GA4_ID ? (<p>Det du skriver i kalkulatorene, blir i nettleseren din. Nettstedet bruker informasjonskapsler for besøksmåling med Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, høyst 13 måneder), uten reklame{CLARITY_ID && '; sidenes stabilitet måles med Microsoft Clarity, uten informasjonskapsler'}. Detaljer, behandlingsgrunnlag og hvordan du protesterer: <a href={route('privacy', lang)}>personvernerklæring</a> og siden om <a href={route('cookies', lang)}>informasjonskapsler</a>.</p>) : (<p>Det du skriver i kalkulatorene, blir i nettleseren din, og nettstedet bruker ingen informasjonskapsler{CLARITY_ID && '; sidenes stabilitet måles anonymt med Microsoft Clarity, uten informasjonskapsler'}. Se <a href={route('privacy', lang)}>personvernerklæringen</a> og siden om <a href={route('cookies', lang)}>informasjonskapsler</a>.</p>)}""",
+    terms="""    <h1>Juridisk informasjon</h1>
+    <p>Opplysninger om utgiveren av {SITE_URL} og vilkårene for bruk av nettstedet.</p>
+    <h2>Utgiver</h2>
+    <LegalIdentity lang={lang} />
+    <p>Ansvarlig for innholdet: {AUTHOR_NAME}, som har ansvaret for innholdet som publiseres på {SITE_URL}.</p>
+    <h2>Driftsleverandør</h2>
+    <LegalIdentity mode="hosting" lang={lang} />
+    <h2>Nettstedets formål og ingen rådgivning</h2>
+    <p>Nettstedet tilbyr gratis kalkulatorer og veiledninger til informasjon. Resultatene er anslag basert på de offisielle reglene og satsene som er oppgitt på hver side; de er verken personlig rådgivning, et vedtak eller en forpliktelse fra noen myndighet. Metode og begrensninger: <a href={route('method', lang)}>metode</a>.</p>
+    <h2>Ansvarsbegrensning</h2>
+    <p>Parameterne oppdateres og beregningene kontrolleres mot referansetilfeller, uten garanti for at feil ikke forekommer. Utgiveren er ikke ansvarlig for en beslutning som tas bare på grunnlag av et anslag. Meld fra om feil via <a href={route('contact', lang)}>kontaktsiden</a>.</p>
+    <h2>Opphavsrett</h2>
+    <p>Tekster, design og kode tilhører utgiveren; korte sitater med lenke til originalsiden er tillatt.</p>
+    <h2>«H2»</h2>
+«SEC»
+    <h2>Melding om ulovlig innhold</h2>
+    <p>Meld fra om ulovlig innhold til «MAIL», med sidens adresse og begrunnelse.</p>
+    <h2>Lovvalg</h2>
+    <p>Fransk rett gjelder. Dersom det ikke oppnås en minnelig løsning, er domstolene i {LEGAL.jurisdiction} kompetente. Sist oppdatert: {LAST_UPDATED}.</p>""",
+)
+
+T_NORD['da'] = dict(
+    bc=dict(privacy='Privatliv', cookies='Cookies', terms='Juridisk information'),
+    title=dict(privacy='Privatlivspolitik', cookies='Cookies', terms='Juridisk information'),
+    desc=dict(
+        privacy_ga='Besøgsmåling med Google Analytics og cookies, uden reklame; dine indtastninger bliver i browseren; serverlogfiler; dine rettigheder og tilsynsmyndigheden.',
+        privacy_no='Dine indtastninger bliver i browseren, ingen cookies, serverlogfiler: hvordan sitet behandler personoplysninger, dine rettigheder og tilsynsmyndigheden.',
+        cookies_ga='Cookies til besøgsmåling med Google Analytics og ingen andre: navne, formål, en levetid på højst 13 måneder, udbyder og hvordan du gør indsigelse.',
+        cookies_no='Sitet sætter ingen cookies overhovedet: det, du indtaster, bliver i din browser, og intet gemmes på din enhed efter besøget.',
+        terms='Udgiver, ansvarlig for indholdet, hostingudbyder, ingen rådgivning, ophavsret, personoplysninger og lovvalg for dette website.'),
+    base='udgiverens legitime interesse (databeskyttelsesforordningens artikel 6, stk. 1, litra f«BASE»)',
+    privacy="""    <h1>Privatlivspolitik</h1>
+    <p>Denne side beskriver behandlingen af personoplysninger i forbindelse med brugen af {SITE_URL}, jf. artikel 12-14 i forordning (EU) 2016/679 (databeskyttelsesforordningen, GDPR)«LOI».</p>
+    <h2>1. Dataansvarlig</h2>
+    <LegalIdentity lang={lang} />
+    <p>Spørgsmål om dine oplysninger: «MAIL». Der er ikke udpeget en databeskyttelsesrådgiver, da betingelserne i databeskyttelsesforordningens artikel 37 ikke er opfyldt.</p>
+    <h2>2. Det, du indtaster, bliver i din browser</h2>
+    <p>Sitets beregninger udføres i din browser. De beløb, datoer og forhold, du indtaster, <strong>sendes ikke til nogen server</strong>, gemmes ingen steder og knyttes ikke til nogen identifikator. Sitet beder hverken om en konto, et navn eller en e-mailadresse. Et delingslink indeholder dine indtastninger i sidens adresse: send det kun til personer, du selv vælger.</p>
+    <h2>3. Behandlinger</h2>
+    <h3>Hostingudbyderens adgangslogfiler</h3>
+    <p>Ved hver forespørgsel registrerer hostingudbyderen IP-adresse, dato og klokkeslæt, den ønskede side, browseren og den henvisende side. Formål: tjenestens sikkerhed og fejlfinding. Retsgrundlag: «B». Opbevaringsperiode: efter hostingudbyderens egen politik.</p>
+    {GA4_ID ? (<>
+    <h3>Besøgsmåling med Google Analytics</h3>
+    <p>Sitet bruger Google Analytics 4 til at tælle besøg og se, hvilke sider der er nyttige: viste sider, henvisende side, besøgets varighed, type af enhed og browser samt omtrentligt land og by. Til det formål sætter Google Analytics to cookies på din enhed: <code>_ga</code>, der adskiller besøgende ved hjælp af en tilfældig identifikator, og <code>_ga_«ID»</code>, der holder styr på besøgets status. Deres levetid er sat til højst 13 måneder (390 dage) og forlænges ikke ved hvert besøg; Googles standard er 2 år.</p>
+    <p>IP-adressen anonymiseres: Google Analytics 4 hverken logger eller gemmer den, men bruger den kun ved indsamlingen til at udlede et omtrentligt land og en omtrentlig by. Sideadressen, der sendes til Google Analytics, renses for parametre, så indtastningerne i et delingslink ikke kommer med. Sitet viser ingen reklamer: annoncelagring, annoncedata om brugere, personaliserede annoncer og Google-signaler er slået fra, og måledata deles ikke med nogen annoncør.</p>
+    <p>Formål: besøgsmåling. Retsgrundlag: «B». Udbyder: «GOOGLE», Irland. Opbevaring hos Google: 14 måneder for data på besøgs- og identifikatorniveau, derefter sletning; kun anonyme totaler bevares.</p>
+    </>) : (<>
+    <h3>Ingen besøgsmåling</h3>
+    <p>Sitet sætter ingen cookies og bruger ingen værktøjer til analyse eller reklame.</p>
+    </>)}
+    {CLARITY_ID && (<>
+    <h3>Teknisk stabilitetsmåling med Microsoft Clarity, uden cookies</h3>
+    <p>For at finde fejl, langsomme sider og knapper, der ikke reagerer, bruger sitet Microsoft Clarity i cookiefri tilstand: Clarity sætter ingen cookies, hver sidevisning får sin egen identifikator, og sidetekst og dine indtastninger maskeres. Clarity modtager sidens struktur, klik, scroll, enhedstype, indlæsningstider og fejl. Formål: sitets stabilitet. Retsgrundlag: «B». Udbyder: «MS», Irland. Opbevaring: 30 dage for sideoptagelser, højst 13 måneder for sammenfattede data.</p>
+    </>)}
+    <h3>Beskeder, du sender os</h3>
+    <p>Hvis du skriver til kontaktadressen, opbevares din e-mailadresse og din besked, så længe det er nødvendigt for at svare og eventuelt rette en fejl, og slettes senest tre år efter den seneste udveksling. Retsgrundlag: «B».</p>
+    <h2>4. Modtagere</h2>
+    <p>Ingen oplysninger sælges, udlejes eller videregives. Adgang har kun hostingudbyderen{GA4_ID && ', Google Ireland Limited for Google Analytics'}{CLARITY_ID && ', Microsoft Ireland Operations Limited for Clarity'}, som databehandlere efter databeskyttelsesforordningens artikel 28. Ingen annoncenetværk er aktive på sitet.</p>
+    <h2>5. Overførsler uden for EU/EØS</h2>
+    <p>Hostingudbyderens logfiler kan blive behandlet i USA.{GA4_ID && ' Data fra Google Analytics kan blive overført til Google LLC i USA.'}{CLARITY_ID && ' Data fra Clarity kan blive overført til Microsoft Corporation i USA.'} Overførslerne sker på grundlag af EU–U.S. Data Privacy Framework og EU-Kommissionens standardkontraktbestemmelser.</p>
+«SITE»    <h2>6. Dine rettigheder</h2>
+    <p>Du har ret til indsigt, berigtigelse, sletning, begrænsning, indsigelse og dataportabilitet efter databeskyttelsesforordningens artikel 15-22. Skriv til «MAIL»; vi svarer inden for en måned. Da der ikke findes brugerkonti, har vi som regel ingen oplysninger, der identificerer dig, og det vil vi i så fald oplyse dig om.</p>
+    {GA4_ID && (<p>Sådan gør du indsigelse mod besøgsmålingen uden at skrive til os: bloker eller slet cookies i din browsers indstillinger, eller installer <a href="«OPTOUT»" «EXT»>browsertilføjelsen til fravalg af Google Analytics</a>. Sitet fungerer på samme måde.</p>)}
+    {CLARITY_ID && (<p>For stabilitetsmålingen: bloker domænet <code>clarity.ms</code> i din browser eller med en indholdsblokering.</p>)}
+    <p>Du kan klage til tilsynsmyndigheden: {LEGAL.supervisoryAuthority} (<a href={LEGAL.supervisoryAuthorityUrl} «EXT»>{LEGAL.supervisoryAuthorityUrl}</a>).«AUT»</p>
+    <h2>7. Ingen automatiske afgørelser</h2>
+    <p>Et beregningsresultat er et skøn, der laves på din anmodning, ud fra dine indtastninger, i din browser. Det har ingen retsvirkning og er ikke en automatisk afgørelse efter databeskyttelsesforordningens artikel 22. Der foretages ingen profilering.</p>
+    <p>Se også siden om <a href={route('cookies', lang)}>cookies</a>. Senest opdateret: {LAST_UPDATED}.</p>""",
+    cookies="""    <h1>Cookies</h1>
+    {GA4_ID ? (<>
+    <p>Sitet sætter cookies til besøgsmåling med Google Analytics og kun dem: ingen reklamecookies, ingen cookies fra sociale medier. Behandlingen er beskrevet i detaljer i <a href={route('privacy', lang)}>privatlivspolitikken</a>.</p>
+    <h2>Cookies, der sættes</h2>
+    <table><thead><tr><th>Navn</th><th>Udbyder</th><th>Formål</th><th>Levetid</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Adskille besøgende ved hjælp af en tilfældig identifikator</td><td>højst 13 måneder (390 dage)</td></tr>
+    <tr><td><code>_ga_«ID»</code></td><td>Google Analytics</td><td>Holde styr på det igangværende besøgs status</td><td>højst 13 måneder (390 dage)</td></tr>
+    </tbody></table>
+    <p>Levetiderne forlænges ikke ved hvert besøg; Googles standard er 2 år, og sitet forkorter den. Formål: besøgsmåling (viste sider, henvisning, enhed, omtrentligt land). IP-adressen anonymiseres: Google Analytics 4 hverken logger eller gemmer den. Ingen reklame og ingen deling til reklameformål: annoncelagring, personaliserede annoncer og Google-signaler er slået fra.</p>
+    <p>Udbyder: «GOOGLE», Irland. Data kan blive overført til Google LLC i USA på grundlag af EU–U.S. Data Privacy Framework og EU-Kommissionens standardkontraktbestemmelser. Opbevaring hos Google: 14 måneder. Retsgrundlag: «B».</p>
+    <h2>Indsigelse mod disse cookies</h2>
+    <p>Bloker eller slet cookies i din browsers indstillinger, eller installer <a href="«OPTOUT»" «EXT»>browsertilføjelsen til fravalg af Google Analytics</a>. Sitet og dets beregnere fungerer på samme måde.</p>
+    </>) : (<>
+    <p>Sitet <strong>sætter ingen cookies</strong>. Behandlingen er beskrevet i detaljer i <a href={route('privacy', lang)}>privatlivspolitikken</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity, uden cookies</h2><p>Sidernes stabilitet måles med Microsoft Clarity i cookiefri tilstand: Clarity sætter ingen cookies, hver sidevisning får en engangsidentifikator, og sideindhold og dine indtastninger maskeres. Blokerer du <code>clarity.ms</code>, stopper målingen.</p></>)}
+    <h2>Det, du indtaster</h2>
+    <p>Beregningerne sker i din browser: det, du indtaster, sendes ikke til nogen server og forsvinder, når du lukker siden.</p>
+    <p>Spørgsmål: «MAIL». Senest opdateret: {LAST_UPDATED}.</p>""",
+    terms_h2='Personoplysninger og cookies',
+    terms_sec="""    {GA4_ID ? (<p>Det, du indtaster i beregnerne, bliver i din browser. Sitet sætter cookies til besøgsmåling med Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, højst 13 måneder), uden reklame{CLARITY_ID && '; sidernes stabilitet måles med Microsoft Clarity, uden cookies'}. Detaljer, retsgrundlag og hvordan du gør indsigelse: <a href={route('privacy', lang)}>privatlivspolitik</a> og siden om <a href={route('cookies', lang)}>cookies</a>.</p>) : (<p>Det, du indtaster i beregnerne, bliver i din browser, og sitet sætter ingen cookies{CLARITY_ID && '; sidernes stabilitet måles anonymt med Microsoft Clarity, uden cookies'}. Se <a href={route('privacy', lang)}>privatlivspolitikken</a> og siden om <a href={route('cookies', lang)}>cookies</a>.</p>)}""",
+    terms="""    <h1>Juridisk information</h1>
+    <p>Oplysninger om udgiveren af {SITE_URL} og vilkårene for brug af sitet.</p>
+    <h2>Udgiver</h2>
+    <LegalIdentity lang={lang} />
+    <p>Ansvarlig for indholdet: {AUTHOR_NAME}, som har ansvaret for det indhold, der offentliggøres på {SITE_URL}.</p>
+    <h2>Hostingudbyder</h2>
+    <LegalIdentity mode="hosting" lang={lang} />
+    <h2>Sitets formål og ingen rådgivning</h2>
+    <p>Sitet stiller gratis beregnere og vejledninger til rådighed til orientering. Resultaterne er skøn baseret på de officielle regler og satser, der er angivet på hver side; de udgør hverken personlig rådgivning, en afgørelse eller en forpligtelse fra nogen myndighed. Metode og begrænsninger: <a href={route('method', lang)}>metode</a>.</p>
+    <h2>Ansvarsbegrænsning</h2>
+    <p>Parametrene opdateres, og beregningerne kontrolleres mod referencetilfælde, uden garanti for, at der ikke er fejl. Udgiveren er ikke ansvarlig for en beslutning, der alene træffes på grundlag af et skøn. Fejl kan indberettes via <a href={route('contact', lang)}>kontaktsiden</a>.</p>
+    <h2>Ophavsret</h2>
+    <p>Tekster, design og kode tilhører udgiveren; korte citater med et link til den oprindelige side er tilladt.</p>
+    <h2>«H2»</h2>
+«SEC»
+    <h2>Anmeldelse af ulovligt indhold</h2>
+    <p>Anmeld ulovligt indhold til «MAIL» med sidens adresse og begrundelsen.</p>
+    <h2>Lovvalg</h2>
+    <p>Fransk ret finder anvendelse. Kan en tvist ikke løses i mindelighed, er domstolene i {LEGAL.jurisdiction} kompetente. Senest opdateret: {LAST_UPDATED}.</p>""",
+)
+
+T_NORD['fi'] = dict(
+    bc=dict(privacy='Tietosuoja', cookies='Evästeet', terms='Oikeudelliset tiedot'),
+    title=dict(privacy='Tietosuojaseloste', cookies='Evästeet', terms='Oikeudelliset tiedot'),
+    desc=dict(
+        privacy_ga='Kävijämittaus Google Analyticsilla ja evästeillä, ei mainontaa; syötteet pysyvät selaimessa; palvelinlokit; oikeutesi ja valvontaviranomainen.',
+        privacy_no='Syöttämäsi tiedot pysyvät selaimessa, ei evästeitä, palvelinlokit: miten sivusto käsittelee henkilötietoja, oikeutesi ja valvontaviranomainen.',
+        cookies_ga='Google Analyticsin kävijämittausevästeet eikä muita: nimet, käyttötarkoitus, enintään 13 kuukauden voimassaolo, palveluntarjoaja ja vastustaminen.',
+        cookies_no='Sivusto ei käytä lainkaan evästeitä: syöttämäsi tiedot pysyvät selaimessasi, eikä laitteellesi tallenneta mitään käynnin aikana.',
+        terms='Julkaisija, sisällöstä vastaava, palvelintarjoaja, ei neuvontaa, immateriaalioikeudet, henkilötiedot ja sovellettava laki tällä sivustolla.'),
+    base='julkaisijan oikeutettu etu (tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta«BASE»)',
+    privacy="""    <h1>Tietosuojaseloste</h1>
+    <p>Tällä sivulla kuvataan {SITE_URL}-sivuston käyttöön liittyvä henkilötietojen käsittely tietosuoja-asetuksen (EU) 2016/679 (GDPR) 12–14 artiklan«LOI» mukaisesti.</p>
+    <h2>1. Rekisterinpitäjä</h2>
+    <LegalIdentity lang={lang} />
+    <p>Tietojasi koskevat kysymykset: «MAIL». Tietosuojavastaavaa ei ole nimetty, koska tietosuoja-asetuksen 37 artiklan edellytykset eivät täyty.</p>
+    <h2>2. Syöttämäsi tiedot pysyvät selaimessasi</h2>
+    <p>Sivuston laskelmat suoritetaan selaimessasi. Syöttämiäsi summia, päivämääriä ja tilannettasi koskevia tietoja <strong>ei lähetetä millekään palvelimelle</strong>, niitä ei tallenneta minnekään eikä niitä liitetä mihinkään tunnisteeseen. Sivusto ei pyydä käyttäjätiliä, nimeä eikä sähköpostiosoitetta. Jakolinkki sisältää syöttämäsi tiedot sivun osoitteessa: lähetä se vain valitsemillesi henkilöille.</p>
+    <h2>3. Käsittelytoimet</h2>
+    <h3>Palvelintarjoajan yhteyslokit</h3>
+    <p>Palvelintarjoaja tallentaa jokaisesta pyynnöstä IP-osoitteen, päivämäärän ja kellonajan, pyydetyn sivun, selaimen ja viittaavan sivun. Käyttötarkoitus: palvelun tietoturva ja vikojen selvittäminen. Oikeusperuste: «B». Säilytysaika: palvelintarjoajan oman käytännön mukainen.</p>
+    {GA4_ID ? (<>
+    <h3>Kävijämittaus Google Analyticsilla</h3>
+    <p>Sivusto käyttää Google Analytics 4:ää käyntien laskemiseen ja sen selvittämiseen, mistä sivuista on hyötyä: katsotut sivut, viittaava sivu, käynnin kesto, laitteen ja selaimen tyyppi sekä likimääräinen maa ja kaupunki. Tätä varten Google Analytics tallentaa päätelaitteellesi kaksi evästettä: <code>_ga</code>, joka erottaa kävijät toisistaan satunnaisen tunnisteen avulla, ja <code>_ga_«ID»</code>, joka säilyttää käynnin tilan. Niiden voimassaoloaika on asetettu enintään 13 kuukauteen (390 päivää), eikä sitä pidennetä jokaisella käynnillä; Googlen oletus on 2 vuotta.</p>
+    <p>IP-osoite anonymisoidaan: Google Analytics 4 ei kirjaa eikä säilytä sitä, vaan käyttää sitä ainoastaan keruuhetkellä likimääräisen maan ja kaupungin päättelemiseen. Google Analyticsiin lähetettävästä sivun osoitteesta poistetaan parametrit, joten jakolinkin sisältämät tiedot eivät välity. Sivustolla ei näytetä mainoksia: mainosten tallennus, mainontaan liittyvät käyttäjätiedot, mainosten personointi ja Google-signaalit on poistettu käytöstä, eikä mittaustietoja jaeta yhdellekään mainostajalle.</p>
+    <p>Käyttötarkoitus: kävijämittaus. Oikeusperuste: «B». Palveluntarjoaja: «GOOGLE», Irlanti. Säilytys Googlella: 14 kuukautta käynti- ja tunnistetason tiedoille, minkä jälkeen ne poistetaan; jäljelle jää vain anonyymeja kokonaismääriä.</p>
+    </>) : (<>
+    <h3>Ei kävijämittausta</h3>
+    <p>Sivusto ei käytä evästeitä eikä analytiikka- tai mainostyökaluja.</p>
+    </>)}
+    {CLARITY_ID && (<>
+    <h3>Tekninen vakauden seuranta Microsoft Clarityllä ilman evästeitä</h3>
+    <p>Virheiden, hitaiden sivujen ja reagoimattomien painikkeiden havaitsemiseksi sivusto käyttää Microsoft Clarityä evästeettömässä tilassa: Clarity ei tallenna evästeitä, jokainen sivun katselu saa oman tunnisteensa, ja sivujen teksti sekä syöttämäsi tiedot peitetään. Clarity vastaanottaa sivun rakenteen, napsautukset, vierityksen, laitetyypin, latausajat ja virheet. Käyttötarkoitus: sivuston vakaus. Oikeusperuste: «B». Palveluntarjoaja: «MS», Irlanti. Säilytys: 30 päivää sivutallenteille, enintään 13 kuukautta yhdistetyille tiedoille.</p>
+    </>)}
+    <h3>Meille lähettämäsi viestit</h3>
+    <p>Jos kirjoitat yhteysosoitteeseen, sähköpostiosoitettasi ja viestiäsi säilytetään niin kauan kuin vastaaminen ja tarvittaessa virheen korjaaminen edellyttävät, ja ne poistetaan viimeistään kolmen vuoden kuluttua viimeisestä yhteydenpidosta. Oikeusperuste: «B».</p>
+    <h2>4. Vastaanottajat</h2>
+    <p>Tietoja ei myydä, vuokrata eikä luovuteta eteenpäin. Tietoihin on pääsy vain palvelintarjoajalla{GA4_ID && ', Google Ireland Limitedillä Google Analyticsin osalta'}{CLARITY_ID && ', Microsoft Ireland Operations Limitedillä Clarityn osalta'}, jotka toimivat tietosuoja-asetuksen 28 artiklassa tarkoitettuina henkilötietojen käsittelijöinä. Sivustolla ei toimi mainosverkostoja.</p>
+    <h2>5. Siirrot EU:n ja ETA:n ulkopuolelle</h2>
+    <p>Palvelintarjoajan lokitietoja voidaan käsitellä Yhdysvalloissa.{GA4_ID && ' Google Analyticsin tietoja voidaan siirtää Google LLC:lle Yhdysvaltoihin.'}{CLARITY_ID && ' Clarityn tietoja voidaan siirtää Microsoft Corporationille Yhdysvaltoihin.'} Siirrot perustuvat EU–U.S. Data Privacy Framework -järjestelyyn ja Euroopan komission vakiosopimuslausekkeisiin.</p>
+«SITE»    <h2>6. Oikeutesi</h2>
+    <p>Sinulla on tietosuoja-asetuksen 15–22 artiklassa säädetyt oikeudet: oikeus saada pääsy tietoihin, oikeus tietojen oikaisemiseen, poistamiseen ja käsittelyn rajoittamiseen, vastustamisoikeus sekä oikeus siirtää tiedot järjestelmästä toiseen. Kirjoita osoitteeseen «MAIL»; vastaamme kuukauden kuluessa. Koska käyttäjätilejä ei ole, meillä ei yleensä ole sinut tunnistavia tietoja, ja kerromme sen silloin sinulle.</p>
+    {GA4_ID && (<p>Voit vastustaa kävijämittausta kirjoittamatta meille: estä tai poista evästeet selaimesi asetuksista tai asenna <a href="«OPTOUT»" «EXT»>Google Analyticsin käytöstä poistamisen selainlaajennus</a>. Sivusto toimii silloin samalla tavalla.</p>)}
+    {CLARITY_ID && (<p>Vakauden seuranta: estä verkkotunnus <code>clarity.ms</code> selaimessasi tai sisällön estotyökalulla.</p>)}
+    <p>Voit tehdä valituksen valvontaviranomaiselle: {LEGAL.supervisoryAuthority} (<a href={LEGAL.supervisoryAuthorityUrl} «EXT»>{LEGAL.supervisoryAuthorityUrl}</a>).«AUT»</p>
+    <h2>7. Ei automaattisia päätöksiä</h2>
+    <p>Laskelman tulos on arvio, joka tehdään pyynnöstäsi syöttämiesi tietojen perusteella selaimessasi. Sillä ei ole oikeusvaikutuksia, eikä se ole tietosuoja-asetuksen 22 artiklassa tarkoitettu automaattinen päätös. Profilointia ei tehdä.</p>
+    <p>Katso myös sivu <a href={route('cookies', lang)}>evästeet</a>. Päivitetty viimeksi: {LAST_UPDATED}.</p>""",
+    cookies="""    <h1>Evästeet</h1>
+    {GA4_ID ? (<>
+    <p>Sivusto käyttää Google Analyticsin kävijämittausevästeitä ja vain niitä. Käsittelyn yksityiskohdat ovat <a href={route('privacy', lang)}>tietosuojaselosteessa</a>.</p>
+    <h2>Käytetyt evästeet</h2>
+    <table><thead><tr><th>Nimi</th><th>Palveluntarjoaja</th><th>Käyttötarkoitus</th><th>Voimassaoloaika</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Erottaa kävijät toisistaan satunnaisen tunnisteen avulla</td><td>enintään 13 kuukautta (390 päivää)</td></tr>
+    <tr><td><code>_ga_«ID»</code></td><td>Google Analytics</td><td>Säilyttää meneillään olevan käynnin tilan</td><td>enintään 13 kuukautta (390 päivää)</td></tr>
+    </tbody></table>
+    <p>Voimassaoloaikoja ei pidennetä jokaisella käynnillä; Googlen oletus on 2 vuotta, ja sivusto lyhentää sitä. Käyttötarkoitus: kävijämittaus (katsotut sivut, viittaava sivu, laite, likimääräinen maa). IP-osoite anonymisoidaan: Google Analytics 4 ei kirjaa eikä säilytä sitä. Ei mainontaa eikä tietojen jakamista mainontaan: mainosten tallennus, mainosten personointi ja Google-signaalit on poistettu käytöstä.</p>
+    <p>Palveluntarjoaja: «GOOGLE», Irlanti. Tietoja voidaan siirtää Google LLC:lle Yhdysvaltoihin EU–U.S. Data Privacy Framework -järjestelyn ja Euroopan komission vakiosopimuslausekkeiden perusteella. Säilytys Googlella: 14 kuukautta. Oikeusperuste: «B».</p>
+    <h2>Evästeiden vastustaminen</h2>
+    <p>Estä tai poista evästeet selaimesi asetuksista tai asenna <a href="«OPTOUT»" «EXT»>Google Analyticsin käytöstä poistamisen selainlaajennus</a>. Sivusto ja sen laskurit toimivat silloin samalla tavalla.</p>
+    </>) : (<>
+    <p>Sivusto <strong>ei käytä evästeitä</strong>. Käsittelyn yksityiskohdat ovat <a href={route('privacy', lang)}>tietosuojaselosteessa</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity ilman evästeitä</h2><p>Sivujen vakautta seurataan Microsoft Clarityllä evästeettömässä tilassa: Clarity ei tallenna evästeitä, jokainen sivun katselu saa kertakäyttöisen tunnisteen, ja sivujen sisältö sekä syöttämäsi tiedot peitetään. Verkkotunnuksen <code>clarity.ms</code> estäminen lopettaa seurannan.</p></>)}
+    <h2>Syöttämäsi tiedot</h2>
+    <p>Laskelmat tehdään selaimessasi: syöttämiäsi tietoja ei lähetetä millekään palvelimelle, ja ne häviävät, kun suljet sivun.</p>
+    <p>Kysymykset: «MAIL». Päivitetty: {LAST_UPDATED}.</p>""",
+    terms_h2='Henkilötiedot ja evästeet',
+    terms_sec="""    {GA4_ID ? (<p>Laskureihin syöttämäsi tiedot pysyvät selaimessasi. Sivusto käyttää Google Analyticsin kävijämittausevästeitä (<code>_ga</code>, <code>_ga_«ID»</code>, enintään 13 kuukautta) ilman mainontaa{CLARITY_ID && '; sivujen vakautta seurataan Microsoft Clarityllä ilman evästeitä'}. Yksityiskohdat, oikeusperuste ja vastustamisen keinot: <a href={route('privacy', lang)}>tietosuojaseloste</a> ja sivu <a href={route('cookies', lang)}>evästeet</a>.</p>) : (<p>Laskureihin syöttämäsi tiedot pysyvät selaimessasi, eikä sivusto käytä evästeitä{CLARITY_ID && '; sivujen vakautta seurataan anonyymisti Microsoft Clarityllä ilman evästeitä'}. Katso <a href={route('privacy', lang)}>tietosuojaseloste</a> ja sivu <a href={route('cookies', lang)}>evästeet</a>.</p>)}""",
+    terms="""    <h1>Oikeudelliset tiedot</h1>
+    <p>Tietoja {SITE_URL}-sivuston julkaisijasta ja käyttöehdoista.</p>
+    <h2>Julkaisija</h2>
+    <LegalIdentity lang={lang} />
+    <p>Sisällöstä vastaava henkilö: {AUTHOR_NAME}, joka vastaa {SITE_URL}-sivustolla julkaistusta sisällöstä.</p>
+    <h2>Palvelintarjoaja</h2>
+    <LegalIdentity mode="hosting" lang={lang} />
+    <h2>Sivuston tarkoitus, ei neuvontaa</h2>
+    <p>Sivusto tarjoaa maksuttomia laskureita ja oppaita tiedoksi. Tulokset ovat arvioita, jotka perustuvat kullakin sivulla mainittuihin virallisiin säännöksiin ja taulukoihin; ne eivät ole henkilökohtaista neuvontaa, päätös eivätkä viranomaisen sitoumus. Menetelmä ja rajoitukset: <a href={route('method', lang)}>menetelmä</a>.</p>
+    <h2>Vastuunrajoitus</h2>
+    <p>Parametrit päivitetään ja laskelmat tarkistetaan vertailutapauksilla, mutta virheettömyyttä ei taata. Julkaisija ei vastaa päätöksestä, joka on tehty pelkän arvion perusteella. Ilmoita virheistä <a href={route('contact', lang)}>yhteydenottosivun</a> kautta.</p>
+    <h2>Immateriaalioikeudet</h2>
+    <p>Tekstit, ulkoasu ja koodi kuuluvat julkaisijalle; lyhyet lainaukset ovat sallittuja, kun niissä on linkki alkuperäiselle sivulle.</p>
+    <h2>«H2»</h2>
+«SEC»
+    <h2>Lainvastaisesta sisällöstä ilmoittaminen</h2>
+    <p>Ilmoita lainvastaisesta sisällöstä osoitteeseen «MAIL» ja mainitse sivun osoite ja syy.</p>
+    <h2>Sovellettava laki</h2>
+    <p>Sovelletaan Ranskan lakia. Jos asiaa ei saada ratkaistua sovinnollisesti, toimivaltaisia ovat tuomioistuimet paikkakunnalla {LEGAL.jurisdiction}. Päivitetty: {LAST_UPDATED}.</p>""",
+)
+
+# Titres H2 « données personnelles / cookies » (à joindre aux alternatives de SECTION_DONNEES, re.I).
+SECTION_NORD = r'personuppgifter|kakor|personopplysninger|informasjonskapsler|personoplysninger|henkilötiedot|evästeet'
+
+# Italien et coréen pour scripts/gen-legal-pages.py : même forme que REG, T['en'] et SECTION_DONNEES.
+# Apostrophe typographique (’) partout dans les textes : ils passent aussi dans des chaînes JS.
+
+REG_ITKO = {
+    'it': {
+        'IT': dict(loi=' e del Codice in materia di protezione dei dati personali (d.lgs. 30 giugno 2003, n. 196, come modificato dal d.lgs. 10 agosto 2018, n. 101)',
+                   base='',
+                   aut=' In Italia potete proporre reclamo anche al Garante per la protezione dei dati personali.'),
+        'CH': dict(loi=' e, per i visitatori in Svizzera, della legge federale sulla protezione dei dati (revLPD)',
+                   base=' e art. 31 cpv. 1 revLPD, interesse preponderante',
+                   aut=' In Svizzera potete rivolgervi anche all’Incaricato federale della protezione dei dati e della trasparenza (IFPDT).'),
+        '': dict(loi='', base='', aut=''),
+    },
+    'ko': {
+        # base vide à dessein : la PIPA n'a pas d'équivalent sûr de l'art. 6-1 f cité ici sans avis d'un juriste coréen.
+        'KR': dict(loi=' 및 대한민국 이용자에 대해서는 「개인정보 보호법」',
+                   base='',
+                   aut=' 대한민국에서는 개인정보보호위원회(PIPC) 또는 한국인터넷진흥원 개인정보침해 신고센터(privacy.kisa.or.kr, ☎ 118)에도 문의하실 수 있습니다.'),
+        '': dict(loi='', base='', aut=''),
+    },
+}
+
+T_ITKO = {}
+
+T_ITKO['it'] = dict(
+    bc=dict(privacy='Privacy', cookies='Cookie', terms='Note legali'),
+    title=dict(privacy='Informativa sulla privacy', cookies='Cookie', terms='Note legali'),
+    desc=dict(
+        privacy_ga='Misurazione del pubblico con Google Analytics e cookie, senza pubblicità; dati inseriti nel browser; log dell’hosting; diritti e autorità di controllo.',
+        privacy_no='Dati inseriti tenuti nel browser, nessun cookie, log dell’hosting: i trattamenti di dati del sito, i vostri diritti e l’autorità di controllo competente.',
+        cookies_ga='Cookie di misurazione del pubblico di Google Analytics e nient’altro: nomi, finalità, durata massima di 13 mesi, fornitore e come opporvi.',
+        cookies_no='Il sito non installa alcun cookie: ciò che inserite resta nel vostro browser e sul vostro dispositivo non viene conservato nulla.',
+        terms='Editore, responsabile dei contenuti, hosting, nessuna consulenza, proprietà intellettuale, dati personali e legge applicabile del sito.'),
+    base='il legittimo interesse del titolare del trattamento (art. 6, paragrafo 1, lettera f, del GDPR«BASE»)',
+    privacy="""    <h1>Informativa sulla privacy</h1>
+    <p>Questa pagina descrive i trattamenti di dati personali legati all’uso di {SITE_URL}, ai sensi degli articoli da 12 a 14 del Regolamento (UE) 2016/679 (GDPR)«LOI».</p>
+    <h2>1. Titolare del trattamento</h2>
+    <LegalIdentity lang={lang} />
+    <p>Per qualsiasi domanda sui vostri dati: «MAIL». Non è stato designato un responsabile della protezione dei dati, poiché non ricorrono le condizioni dell’articolo 37 del GDPR.</p>
+    <h2>2. Ciò che inserite resta nel vostro browser</h2>
+    <p>I calcoli del sito sono eseguiti dal vostro browser. Gli importi, le date e le situazioni che inserite <strong>non vengono inviati ad alcun server</strong>, non sono collegati ad alcun identificativo e restano nel vostro browser, che può ricordarli da una pagina all’altra. Il sito non chiede né account, né nome, né indirizzo e-mail. Un link di condivisione riporta i dati inseriti nell’indirizzo della pagina: inviatelo solo alle persone che scegliete.</p>
+    <h2>3. Trattamenti effettuati</h2>
+    <h3>Log di accesso del fornitore di hosting</h3>
+    <p>A ogni richiesta, il fornitore di hosting registra l’indirizzo IP, la data e l’ora, la pagina richiesta, il browser e la pagina di provenienza. Finalità: sicurezza del servizio e diagnosi dei guasti. Base giuridica: «B». Durata: quella stabilita dalla politica del fornitore di hosting.</p>
+    {GA4_ID ? (<>
+    <h3>Misurazione del pubblico con Google Analytics</h3>
+    <p>Il sito utilizza Google Analytics 4 per contare le visite e capire quali pagine sono utili: pagine viste, pagina di provenienza, durata della visita, tipo di dispositivo e di browser, paese e città approssimativi. A tal fine Google Analytics installa due cookie sul vostro dispositivo: <code>_ga</code>, che distingue i visitatori tramite un identificativo casuale, e <code>_ga_«ID»</code>, che conserva lo stato della visita. La loro durata è impostata a 13 mesi al massimo (390 giorni) e non viene prolungata a ogni visita; l’impostazione predefinita di Google è di 2 anni.</p>
+    <p>L’indirizzo IP è anonimizzato: Google Analytics 4 non lo registra né lo conserva, e lo usa solo al momento della raccolta per ricavare un paese e una città approssimativi. L’indirizzo della pagina inviato a Google Analytics è privo dei suoi parametri: i dati inseriti in un link di condivisione non vi compaiono. Il sito non mostra pubblicità: l’archiviazione pubblicitaria, i dati utente per la pubblicità, la personalizzazione degli annunci e Google Signals sono disattivati, e i dati di misurazione non sono condivisi con alcun inserzionista.</p>
+    <p>Finalità: misurazione del pubblico. Base giuridica: «B». Fornitore: «GOOGLE», Irlanda. Conservazione presso Google: 14 mesi per i dati a livello di visita e di identificativo, poi cancellazione; restano solo totali anonimi.</p>
+    </>) : (<>
+    <h3>Nessuna misurazione del pubblico</h3>
+    <p>Il sito non installa alcun cookie e non utilizza alcuno strumento di analisi o di pubblicità.</p>
+    </>)}
+    {CLARITY_ID && (<>
+    <h3>Monitoraggio tecnico della stabilità con Microsoft Clarity, senza cookie</h3>
+    <p>Per individuare errori, pagine lente e pulsanti che non rispondono, il sito utilizza Microsoft Clarity in modalità senza cookie: Clarity non installa alcun cookie, ogni pagina vista riceve un proprio identificativo, e il testo delle pagine e i dati che inserite sono mascherati. Clarity riceve la struttura della pagina, i clic, lo scorrimento, il tipo di dispositivo, i tempi di caricamento e gli errori. Finalità: stabilità del sito. Base giuridica: «B». Fornitore: «MS», Irlanda. Conservazione: 30 giorni per le registrazioni delle pagine, 13 mesi al massimo per i dati aggregati.</p>
+    </>)}
+    <h3>Messaggi che ci inviate</h3>
+    <p>Se scrivete all’indirizzo di contatto, il vostro indirizzo e-mail e il vostro messaggio sono conservati per il tempo necessario a rispondervi e, se del caso, a correggere un errore, poi cancellati al più tardi tre anni dopo l’ultimo scambio. Base giuridica: «B».</p>
+    <h2>4. Destinatari</h2>
+    <p>Nessun dato viene venduto, noleggiato o ceduto. Vi hanno accesso solo il fornitore di hosting{GA4_ID && ', Google Ireland Limited per Google Analytics'}{CLARITY_ID && ', Microsoft Ireland Operations Limited per Clarity'}, in qualità di responsabili del trattamento ai sensi dell’articolo 28 del GDPR. Nessuna concessionaria pubblicitaria opera sul sito.</p>
+    <h2>5. Trasferimenti al di fuori dell’Unione europea</h2>
+    <p>I log del fornitore di hosting possono essere trattati negli Stati Uniti.{GA4_ID && ' I dati di Google Analytics possono essere trasferiti a Google LLC, negli Stati Uniti.'}{CLARITY_ID && ' I dati di Clarity possono essere trasferiti a Microsoft Corporation, negli Stati Uniti.'} Questi trasferimenti si basano sul quadro UE-USA per la protezione dei dati (EU–U.S. Data Privacy Framework) e sulle clausole contrattuali tipo della Commissione europea.</p>
+«SITE»    <h2>6. I vostri diritti</h2>
+    <p>Avete i diritti di accesso, rettifica, cancellazione, limitazione, opposizione e portabilità previsti dagli articoli da 15 a 22 del GDPR. Scrivete a «MAIL»; rispondiamo entro un mese. Senza account utente, di solito non deteniamo dati che vi identifichino: in tal caso ve lo diremo.</p>
+    {GA4_ID && (<p>Per opporvi alla misurazione del pubblico senza scriverci: bloccate o cancellate i cookie nelle impostazioni del browser, oppure installate il <a href="«OPTOUT»" «EXT»>componente aggiuntivo del browser per la disattivazione di Google Analytics</a>. Il sito funziona allo stesso modo.</p>)}
+    {CLARITY_ID && (<p>Per il monitoraggio della stabilità: bloccate il dominio <code>clarity.ms</code> nel browser o con un blocco dei contenuti.</p>)}
+    <p>Potete proporre reclamo all’autorità di controllo: {LEGAL.supervisoryAuthority} (<a href={LEGAL.supervisoryAuthorityUrl} «EXT»>{LEGAL.supervisoryAuthorityUrl}</a>).«AUT»</p>
+    <h2>7. Nessuna decisione automatizzata</h2>
+    <p>Il risultato di un calcolo è una stima prodotta su vostra richiesta, a partire dai dati che inserite, nel vostro browser. Non produce alcun effetto giuridico e non è una decisione automatizzata ai sensi dell’articolo 22 del GDPR. Non viene effettuata alcuna profilazione.</p>
+    <p>Vedere anche la pagina <a href={route('cookies', lang)}>cookie</a>. Ultimo aggiornamento: {LAST_UPDATED}.</p>""",
+    cookies="""    <h1>Cookie</h1>
+    {GA4_ID ? (<>
+    <p>Il sito installa cookie di misurazione del pubblico di Google Analytics, e solo quelli: nessun cookie pubblicitario, nessun cookie di social network. I dettagli dei trattamenti sono nell’<a href={route('privacy', lang)}>informativa sulla privacy</a>.</p>
+    <h2>Cookie installati</h2>
+    <table><thead><tr><th>Nome</th><th>Fornitore</th><th>Finalità</th><th>Durata</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Distinguere i visitatori tramite un identificativo casuale</td><td>13 mesi al massimo (390 giorni)</td></tr>
+    <tr><td><code>_ga_«ID»</code></td><td>Google Analytics</td><td>Conservare lo stato della visita in corso</td><td>13 mesi al massimo (390 giorni)</td></tr>
+    </tbody></table>
+    <p>Queste durate non vengono prolungate a ogni visita; l’impostazione predefinita di Google è di 2 anni e il sito la riduce. Finalità: misurazione del pubblico (pagine viste, provenienza, dispositivo, paese approssimativo). L’indirizzo IP è anonimizzato: Google Analytics 4 non lo registra né lo conserva. Nessuna pubblicità e nessuna condivisione pubblicitaria: l’archiviazione pubblicitaria, la personalizzazione degli annunci e Google Signals sono disattivati.</p>
+    <p>Fornitore: «GOOGLE», Irlanda. I dati possono essere trasferiti a Google LLC, negli Stati Uniti, sulla base dell’EU–U.S. Data Privacy Framework e delle clausole contrattuali tipo della Commissione europea. Conservazione presso Google: 14 mesi. Base giuridica: «B».</p>
+    <h2>Opporsi a questi cookie</h2>
+    <p>Bloccate o cancellate i cookie nelle impostazioni del browser, oppure installate il <a href="«OPTOUT»" «EXT»>componente aggiuntivo del browser per la disattivazione di Google Analytics</a>. Il sito e i suoi calcolatori funzionano allo stesso modo.</p>
+    </>) : (<>
+    <p>Il sito <strong>non installa alcun cookie</strong>. I dettagli dei trattamenti sono nell’<a href={route('privacy', lang)}>informativa sulla privacy</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity, senza cookie</h2><p>La stabilità delle pagine è monitorata con Microsoft Clarity in modalità senza cookie: Clarity non installa alcun cookie, ogni pagina vista riceve un identificativo monouso, e il contenuto delle pagine e i dati che inserite sono mascherati. Bloccare <code>clarity.ms</code> lo disattiva.</p></>)}
+    <h2>Ciò che inserite</h2>
+    <p>I calcoli avvengono nel vostro browser: ciò che inserite non viene inviato ad alcun server; il browser può ricordarlo da una pagina all’altra e si elimina cancellando i dati del sito.</p>
+    <p>Domande: «MAIL». Ultimo aggiornamento: {LAST_UPDATED}.</p>""",
+    terms_h2='Dati personali e cookie',
+    terms_sec="""    {GA4_ID ? (<p>Ciò che inserite nei calcolatori resta nel vostro browser. Il sito installa cookie di misurazione del pubblico di Google Analytics (<code>_ga</code>, <code>_ga_«ID»</code>, 13 mesi al massimo), senza pubblicità{CLARITY_ID && '; la stabilità delle pagine è monitorata con Microsoft Clarity, senza cookie'}. Dettagli, base giuridica e come opporvi: <a href={route('privacy', lang)}>informativa sulla privacy</a> e pagina <a href={route('cookies', lang)}>cookie</a>.</p>) : (<p>Ciò che inserite nei calcolatori resta nel vostro browser e il sito non installa alcun cookie{CLARITY_ID && '; la stabilità delle pagine è monitorata in forma anonima con Microsoft Clarity, senza cookie'}. Vedere l’<a href={route('privacy', lang)}>informativa sulla privacy</a> e la pagina <a href={route('cookies', lang)}>cookie</a>.</p>)}""",
+    terms="""    <h1>Note legali</h1>
+    <p>Informazioni sul gestore e condizioni d’uso di {SITE_URL}.</p>
+    <h2>Editore</h2>
+    <LegalIdentity lang={lang} />
+    <p>Responsabile dei contenuti: {AUTHOR_NAME}, responsabile dei contenuti pubblicati su {SITE_URL}.</p>
+    <h2>Hosting</h2>
+    <LegalIdentity mode="hosting" lang={lang} />
+    <h2>Scopo del sito e nessuna consulenza</h2>
+    <p>Il sito offre gratuitamente calcolatori e guide a scopo informativo. I risultati sono stime basate sulle norme e sulle aliquote ufficiali citate in ogni pagina; non costituiscono né una consulenza personalizzata, né una decisione, né un impegno di alcuna autorità. Metodo e limiti: <a href={route('method', lang)}>metodo</a>.</p>
+    <h2>Limitazione di responsabilità</h2>
+    <p>I parametri sono aggiornati e i calcoli verificati su casi di riferimento, senza garanzia di assenza di errori. L’editore non risponde di decisioni prese sulla sola base di una stima. Gli errori si segnalano tramite la <a href={route('contact', lang)}>pagina contatti</a>.</p>
+    <h2>Proprietà intellettuale</h2>
+    <p>Testi, grafica e codice appartengono all’editore; le brevi citazioni sono consentite con un link alla pagina originale.</p>
+    <h2>«H2»</h2>
+«SEC»
+    <h2>Segnalazione di contenuti</h2>
+    <p>I contenuti illeciti si segnalano a «MAIL», indicando l’indirizzo della pagina e il motivo.</p>
+    <h2>Legge applicabile</h2>
+    <p>Legge francese. In mancanza di una soluzione amichevole, sono competenti i giudici di {LEGAL.jurisdiction}. Ultimo aggiornamento: {LAST_UPDATED}.</p>""",
+)
+
+T_ITKO['ko'] = dict(
+    bc=dict(privacy='개인정보처리방침', cookies='쿠키', terms='법적 고지'),
+    title=dict(privacy='개인정보처리방침', cookies='쿠키', terms='법적 고지'),
+    desc=dict(
+        privacy_ga='쿠키를 사용하는 Google Analytics 방문자 측정(광고 없음), 브라우저에만 남는 입력값, 호스팅 업체 로그, 이용자의 권리와 감독기관을 안내합니다.',
+        privacy_no='브라우저에만 남는 입력값, 쿠키 미사용, 호스팅 업체 로그 등 이 사이트의 개인정보 처리와 이용자의 권리, 감독기관을 안내합니다.',
+        cookies_ga='Google Analytics 방문자 측정 쿠키만 사용합니다. 쿠키 이름, 목적, 최대 13개월의 보존 기간, 제공자와 거부 방법을 안내합니다.',
+        cookies_no='이 사이트는 쿠키를 저장하지 않습니다. 입력하신 내용은 브라우저에만 남으며 기기에 아무것도 저장되지 않습니다.',
+        terms='운영자, 콘텐츠 책임자, 호스팅 업체, 자문 아님, 지식재산권, 개인정보 및 준거법 등 이 사이트의 법적 고지입니다.'),
+    base='운영자의 정당한 이익(GDPR 제6조 제1항 f호«BASE»)',
+    privacy="""    <h1>개인정보처리방침</h1>
+    <p>이 페이지는 {SITE_URL} 이용과 관련된 개인정보 처리를 규정(EU) 2016/679(GDPR) 제12조~제14조«LOI»에 따라 설명합니다.</p>
+    <h2>1. 개인정보처리자</h2>
+    <LegalIdentity lang={lang} />
+    <p>개인정보에 관한 문의: «MAIL». GDPR 제37조의 요건에 해당하지 않으므로 개인정보 보호책임자(DPO)를 지정하지 않았습니다.</p>
+    <h2>2. 입력하신 내용은 브라우저에만 남습니다</h2>
+    <p>이 사이트의 계산은 이용자의 브라우저에서 실행됩니다. 입력하신 금액, 날짜, 상황은 <strong>어떤 서버로도 전송되지 않으며</strong>, 어디에도 저장되지 않고, 어떤 식별자와도 연결되지 않습니다. 이 사이트는 계정, 이름, 이메일 주소를 요구하지 않습니다. 공유 링크에는 입력하신 내용이 페이지 주소에 담기므로, 원하는 사람에게만 보내십시오.</p>
+    <h2>3. 처리 내용</h2>
+    <h3>호스팅 업체의 접속 로그</h3>
+    <p>호스팅 업체는 요청마다 IP 주소, 날짜와 시간, 요청한 페이지, 브라우저, 이전 페이지를 기록합니다. 목적: 서비스 보안 및 장애 진단. 법적 근거: «B». 보존 기간: 호스팅 업체의 정책에 따릅니다.</p>
+    {GA4_ID ? (<>
+    <h3>Google Analytics를 이용한 방문자 측정</h3>
+    <p>이 사이트는 방문 수를 세고 어떤 페이지가 유용한지 파악하기 위해 Google Analytics 4를 사용합니다. 수집 항목은 조회한 페이지, 이전 페이지, 방문 시간, 기기 및 브라우저 유형, 대략적인 국가와 도시입니다. 이를 위해 Google Analytics는 이용자의 기기에 두 개의 쿠키를 저장합니다. <code>_ga</code>는 무작위 식별자로 방문자를 구분하고, <code>_ga_«ID»</code>는 방문 상태를 유지합니다. 보존 기간은 최대 13개월(390일)로 설정되어 있으며 방문할 때마다 연장되지 않습니다. Google의 기본 설정은 2년입니다.</p>
+    <p>IP 주소는 익명 처리됩니다. Google Analytics 4는 IP 주소를 기록하거나 보관하지 않으며, 수집 시점에 대략적인 국가와 도시를 파악하는 데에만 사용합니다. Google Analytics로 전송되는 페이지 주소에서는 매개변수가 제거되므로 공유 링크에 담긴 입력값은 포함되지 않습니다. 이 사이트는 광고를 게재하지 않습니다. 광고 저장, 광고 사용자 데이터, 광고 개인 최적화 및 Google 신호는 비활성화되어 있으며, 측정 데이터는 어떤 광고주와도 공유되지 않습니다.</p>
+    <p>목적: 방문자 측정. 법적 근거: «B». 제공자: «GOOGLE», 아일랜드. Google의 보존 기간: 방문 및 식별자 수준 데이터는 14개월 후 삭제되며, 익명 합계만 남습니다.</p>
+    </>) : (<>
+    <h3>방문자 측정 없음</h3>
+    <p>이 사이트는 쿠키를 저장하지 않으며 분석 도구나 광고 도구를 사용하지 않습니다.</p>
+    </>)}
+    {CLARITY_ID && (<>
+    <h3>Microsoft Clarity를 이용한 기술적 안정성 측정(쿠키 없음)</h3>
+    <p>오류, 느린 페이지, 반응하지 않는 버튼을 찾기 위해 이 사이트는 Microsoft Clarity를 쿠키 없는 모드로 사용합니다. Clarity는 쿠키를 저장하지 않고, 페이지 조회마다 별도의 식별자가 부여되며, 페이지 텍스트와 입력하신 내용은 가려집니다. Clarity는 페이지 구조, 클릭, 스크롤, 기기 유형, 로딩 시간, 오류를 수신합니다. 목적: 사이트 안정성. 법적 근거: «B». 제공자: «MS», 아일랜드. 보존 기간: 페이지 기록은 30일, 집계 데이터는 최대 13개월입니다.</p>
+    </>)}
+    <h3>보내 주신 메시지</h3>
+    <p>연락처 주소로 메일을 보내시면, 이메일 주소와 메시지는 답변하고 필요한 경우 오류를 수정하는 데 필요한 기간 동안 보관한 뒤, 마지막 연락일로부터 늦어도 3년 이내에 삭제합니다. 법적 근거: «B».</p>
+    <h2>4. 수령인</h2>
+    <p>어떤 데이터도 판매, 대여 또는 양도하지 않습니다. 데이터에 접근할 수 있는 곳은 호스팅 업체{GA4_ID && ', Google Analytics의 Google Ireland Limited'}{CLARITY_ID && ', Clarity의 Microsoft Ireland Operations Limited'}뿐이며, 이들은 GDPR 제28조에 따른 수탁처리자입니다. 이 사이트에서는 어떤 광고 네트워크도 운영되지 않습니다.</p>
+    <h2>5. 유럽연합 밖으로의 이전</h2>
+    <p>호스팅 업체의 로그는 미국에서 처리될 수 있습니다.{GA4_ID && ' Google Analytics 데이터는 미국의 Google LLC로 이전될 수 있습니다.'}{CLARITY_ID && ' Clarity 데이터는 미국의 Microsoft Corporation으로 이전될 수 있습니다.'} 이러한 이전은 EU–미국 데이터 프라이버시 프레임워크(EU–U.S. Data Privacy Framework)와 유럽연합 집행위원회의 표준계약조항에 근거합니다.</p>
+«SITE»    <h2>6. 이용자의 권리</h2>
+    <p>이용자는 GDPR 제15조~제22조에 따른 열람, 정정, 삭제, 처리 제한, 반대 및 이동의 권리를 가집니다. «MAIL»로 연락해 주시면 1개월 이내에 답변합니다. 이용자 계정이 없으므로 대부분의 경우 이용자를 식별할 수 있는 데이터를 보유하고 있지 않으며, 그 경우 그 사실을 알려 드립니다.</p>
+    {GA4_ID && (<p>연락하지 않고 방문자 측정을 거부하려면 브라우저 설정에서 쿠키를 차단하거나 삭제하거나, <a href="«OPTOUT»" «EXT»>Google Analytics 차단 브라우저 부가기능</a>을 설치하십시오. 사이트는 동일하게 작동합니다.</p>)}
+    {CLARITY_ID && (<p>안정성 측정의 경우: 브라우저 또는 콘텐츠 차단기로 <code>clarity.ms</code> 도메인을 차단하십시오.</p>)}
+    <p>감독기관에 민원을 제기하실 수 있습니다: {LEGAL.supervisoryAuthority} (<a href={LEGAL.supervisoryAuthorityUrl} «EXT»>{LEGAL.supervisoryAuthorityUrl}</a>).«AUT»</p>
+    <h2>7. 자동화된 결정 없음</h2>
+    <p>계산 결과는 이용자의 요청에 따라 이용자가 입력한 내용으로 이용자의 브라우저에서 산출한 추정치입니다. 어떠한 법적 효과도 없으며 GDPR 제22조에 따른 자동화된 결정이 아닙니다. 프로파일링은 하지 않습니다.</p>
+    <p><a href={route('cookies', lang)}>쿠키</a> 페이지도 참조하십시오. 최종 수정일: {LAST_UPDATED}.</p>""",
+    cookies="""    <h1>쿠키</h1>
+    {GA4_ID ? (<>
+    <p>이 사이트는 Google Analytics 방문자 측정 쿠키만 저장합니다. 저장되는 쿠키는 이 방문자 측정용 쿠키가 전부입니다. 처리에 관한 자세한 내용은 <a href={route('privacy', lang)}>개인정보처리방침</a>에 있습니다.</p>
+    <h2>저장되는 쿠키</h2>
+    <table><thead><tr><th>이름</th><th>제공자</th><th>목적</th><th>보존 기간</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>무작위 식별자로 방문자 구분</td><td>최대 13개월(390일)</td></tr>
+    <tr><td><code>_ga_«ID»</code></td><td>Google Analytics</td><td>현재 방문 상태 유지</td><td>최대 13개월(390일)</td></tr>
+    </tbody></table>
+    <p>이 보존 기간은 방문할 때마다 연장되지 않습니다. Google의 기본 설정은 2년이며, 이 사이트는 이를 단축합니다. 목적: 방문자 측정(조회한 페이지, 유입 경로, 기기, 대략적인 국가). IP 주소는 익명 처리됩니다. Google Analytics 4는 IP 주소를 기록하거나 보관하지 않습니다. 광고 및 광고 목적의 공유는 없습니다. 광고 저장, 광고 개인 최적화 및 Google 신호는 비활성화되어 있습니다.</p>
+    <p>제공자: «GOOGLE», 아일랜드. 데이터는 EU–미국 데이터 프라이버시 프레임워크(EU–U.S. Data Privacy Framework)와 유럽연합 집행위원회의 표준계약조항에 따라 미국의 Google LLC로 이전될 수 있습니다. Google의 보존 기간: 14개월. 법적 근거: «B».</p>
+    <h2>쿠키 거부 방법</h2>
+    <p>브라우저 설정에서 쿠키를 차단하거나 삭제하거나, <a href="«OPTOUT»" «EXT»>Google Analytics 차단 브라우저 부가기능</a>을 설치하십시오. 사이트와 계산기는 동일하게 작동합니다.</p>
+    </>) : (<>
+    <p>이 사이트는 <strong>쿠키를 저장하지 않습니다</strong>. 처리에 관한 자세한 내용은 <a href={route('privacy', lang)}>개인정보처리방침</a>에 있습니다.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity(쿠키 없음)</h2><p>페이지 안정성은 쿠키 없는 모드의 Microsoft Clarity로 측정합니다. Clarity는 쿠키를 저장하지 않고, 페이지 조회마다 일회용 식별자가 부여되며, 페이지 내용과 입력하신 내용은 가려집니다. <code>clarity.ms</code>를 차단하면 측정이 중단됩니다.</p></>)}
+    <h2>입력하신 내용</h2>
+    <p>계산은 이용자의 브라우저에서 이루어집니다. 입력하신 내용은 어떤 서버로도 전송되지 않으며 페이지를 닫으면 사라집니다.</p>
+    <p>문의: «MAIL». 최종 수정일: {LAST_UPDATED}.</p>""",
+    terms_h2='개인정보 및 쿠키',
+    terms_sec="""    {GA4_ID ? (<p>계산기에 입력하신 내용은 브라우저에만 남습니다. 이 사이트는 Google Analytics 방문자 측정 쿠키(<code>_ga</code>, <code>_ga_«ID»</code>, 최대 13개월)를 저장하며 광고는 없습니다{CLARITY_ID && '. 페이지 안정성은 쿠키 없이 Microsoft Clarity로 측정합니다'}. 자세한 내용, 법적 근거 및 거부 방법: <a href={route('privacy', lang)}>개인정보처리방침</a> 및 <a href={route('cookies', lang)}>쿠키</a> 페이지.</p>) : (<p>계산기에 입력하신 내용은 브라우저에만 남으며 이 사이트는 쿠키를 저장하지 않습니다{CLARITY_ID && '. 페이지 안정성은 쿠키 없이 Microsoft Clarity로 익명 측정합니다'}. <a href={route('privacy', lang)}>개인정보처리방침</a> 및 <a href={route('cookies', lang)}>쿠키</a> 페이지를 참조하십시오.</p>)}""",
+    terms="""    <h1>법적 고지</h1>
+    <p>{SITE_URL}의 운영자 정보와 이용 조건입니다.</p>
+    <h2>운영자</h2>
+    <LegalIdentity lang={lang} />
+    <p>콘텐츠 책임자: {AUTHOR_NAME}, {SITE_URL}에 게시된 콘텐츠를 책임집니다.</p>
+    <h2>호스팅</h2>
+    <LegalIdentity mode="hosting" lang={lang} />
+    <h2>사이트의 목적 및 자문 아님</h2>
+    <p>이 사이트는 정보 제공을 위해 계산기와 안내서를 무료로 제공합니다. 결과는 각 페이지에 인용된 공식 규정과 세율을 바탕으로 한 추정치이며, 개인별 자문, 결정 또는 어떤 기관의 확약도 아닙니다. 방법과 한계: <a href={route('method', lang)}>방법론</a>.</p>
+    <h2>책임의 한계</h2>
+    <p>매개변수는 갱신되며 계산은 기준 사례로 검증되지만, 오류가 없음을 보장하지는 않습니다. 운영자는 추정치만을 근거로 내린 결정에 대해 책임지지 않습니다. 오류는 <a href={route('contact', lang)}>문의 페이지</a>로 알려 주십시오.</p>
+    <h2>지식재산권</h2>
+    <p>텍스트, 디자인 및 코드는 운영자에게 귀속됩니다. 원본 페이지 링크를 포함한 짧은 인용은 허용됩니다.</p>
+    <h2>«H2»</h2>
+«SEC»
+    <h2>콘텐츠 신고</h2>
+    <p>불법 콘텐츠는 페이지 주소와 사유를 적어 «MAIL»로 신고해 주십시오.</p>
+    <h2>준거법</h2>
+    <p>프랑스 법이 적용됩니다. 원만한 합의가 이루어지지 않을 경우 {LEGAL.jurisdiction}의 관할 법원이 관할합니다. 최종 수정일: {LAST_UPDATED}.</p>""",
+)
+
+# Titre H2 d'une section « données personnelles / cookies » d'une page existante (à joindre à SECTION_DONNEES).
+SECTION_ITKO = r'dati personali|privacy e cookie|cookie e dati|protezione dei dati|개인정보|쿠키'
+
+REG.update(REG_NORD); REG.update(REG_ITKO); T.update(T_NORD); T.update(T_ITKO)
+
 # Section « données personnelles » d'une page de mentions existante, toutes langues.
 SECTION_DONNEES = re.compile(
     r'(cookie|donn[ée]es personnelles|renseignements personnels|t[ée]moins'
     r'|personal (data|information)|cookies and personal|privacy and cookies|data protection'
     r'|datenschutz|daten und cookies|cookies und daten'
-    r'|datos personales|privacidad y cookies|cookies y datos|persoonsgegevens|privacy en cookies)', re.I)
+    r'|datos personales|privacidad y cookies|cookies y datos|persoonsgegevens|privacy en cookies|' + SECTION_NORD + '|' + SECTION_ITKO + ')', re.I)
 
 
 def remplir(txt, lang, region):
@@ -663,6 +1272,10 @@ def remplir(txt, lang, region):
     out = (txt.replace('«B»', base).replace('«LOI»', r['loi']).replace('«AUT»', r['aut'])
               .replace('«ID»', ID).replace('«MAIL»', MAIL).replace('«OPTOUT»', GA_OPTOUT)
               .replace('«EXT»', EXT).replace('«GOOGLE»', GOOGLE_IE).replace('«MS»', MS_IE))
+    if lang == 'es' and region != 'ES':
+        # La LSSI-CE est la loi espagnole : sur un site es-US, es-MX… elle n'a rien à faire (tramitecalc.com, défaut 22).
+        out = out.replace('Información exigida por el artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), para {SITE_URL}.',
+                          'Información sobre el titular de {SITE_URL}.')
     if lang == 'fr' and region == 'CA':
         # Français du Canada : « témoin » (OQLF) ; les identifiants de route restent en anglais.
         out = re.sub(r"(?<!['/_])\bcookies\b(?!['/])", 'témoins', out)
@@ -704,15 +1317,27 @@ def page(lang, kind, region, depth, body):
             "---\n"
             "{/* Page générée par scripts/gen-legal-pages.py (trame, décision GA4 du 2026-10-17). Ne pas\n"
             "     retoucher à la main : relancer le script. Un passage propre au site se garde entre\n"
-            "     les marqueurs site:debut et site:fin. */}\n"
+            "     les marqueurs site:debut et site:fin (en tête de page : site-tete:debut et site-tete:fin). Corrigée\n"
+            "     à la main : ajouter ici la phrase RELUE de gen-legal-pages.py (plus jamais récrite). */}\n"
             "<PageLayout title={title} description={description} lang={lang} noindex={true} "
             f"breadcrumbs={{[{{ label: '{bc}' }}]}} showAuthor={{false}}>\n"
             '  <div class="prose prose-slate max-w-none">\n' + body + "\n  </div>\n</PageLayout>\n")
 
 
-def bloc_site(ancien):
-    m = re.search(r'[ \t]*\{/\* site:debut \*/\}[\s\S]*?\{/\* site:fin \*/\}\n?', ancien or '')
+def bloc_site(ancien, nom='site'):
+    m = re.search(r'[ \t]*\{/\* ' + nom + r':debut \*/\}[\s\S]*?\{/\* ' + nom + r':fin \*/\}\n?', ancien or '')
     return m.group(0) if m else ''
+
+
+def avec_tete(body, ancien):
+    """Passage propre au site en TÊTE de page, sous le H1, entre {/* site-tete:debut */} et {/* site-tete:fin */}
+    (2026-11-27, jaesangyesan.com : « rien de ce que vous tapez n'est envoyé » avant le cadre juridique) : gardé
+    à la régénération, comme le bloc site:debut / site:fin."""
+    tete = bloc_site(ancien, 'site-tete')
+    if not tete:
+        return body
+    tete = tete if tete.endswith('\n') else tete + '\n'
+    return re.sub(r'(</h1>\n)', lambda m: m.group(1) + tete, body, count=1) if '</h1>\n' in body else tete + body
 
 
 def section_terms(lang, region):
@@ -796,10 +1421,9 @@ def main():
     if not os.path.isdir(os.path.join(SITE, 'src')):
         sys.exit(__doc__)
     ga4, tags = config()
-    if not ga4 and not FORCE:
-        print(f'gen-legal-pages : GA4_ID vide dans {SITE}/src/data/site-config.ts — pages en place laissées telles quelles '
-              f'(elles sont exactes sans GA4). --force pour écrire quand même les pages types.')
-        return
+    # Sans GA4_ID (2026-11-27, défaut 22 : un site neuf restait sans pages légales, ou avec celles d'un autre site) : les
+    # pages ABSENTES ou déjà générées par ce script sont écrites ; une page écrite à la main est gardée, sauf --force.
+    prudent = not ga4 and not FORCE
     if LAYOUT:
         patch_layout()
     locales, chemins = routes()
@@ -821,6 +1445,12 @@ def main():
             f = fichier(chemin)
             depth = os.path.relpath(f, os.path.join(SITE, 'src')).count(os.sep)
             ancien = open(f, encoding='utf-8').read() if os.path.isfile(f) else ''
+            if RELUE in ancien:
+                ignores.append(f'{os.path.relpath(f, SITE)} (« {RELUE} » : gardée)')
+                continue
+            if prudent and ancien and 'gen-legal-pages.py (trame' not in ancien:
+                ignores.append(f'{os.path.relpath(f, SITE)} (écrite à la main, GA4 absent : gardée ; --force pour la remplacer)')
+                continue
             if kind == 'terms' and ancien and 'gen-legal-pages.py (trame' not in ancien:
                 src, mode = patch_terms(ancien, lang, region)
                 src = ajoute_imports(src, depth)
@@ -831,7 +1461,7 @@ def main():
                 body = body.replace('    <h2>«H2»</h2>\n«SEC»',
                                     '    {/* gen-legal-pages:terms */}\n' + section_terms(lang, region) + '\n    {/* /gen-legal-pages:terms */}')
             bloc = bloc_site(ancien)
-            body = body.replace('«SITE»', bloc)
+            body = avec_tete(body.replace('«SITE»', bloc), ancien)
             neuf = page(lang, kind, region, depth, body)
             # Un modèle sans «SITE» (mentions) ne doit pas perdre le passage propre au site ni ses imports
             # (rentindexer.com, 2026-10-24 : bloc licences effacé sur 5 pages).

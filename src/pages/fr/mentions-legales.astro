@@ -4,6 +4,7 @@ import LegalIdentity from '../../components/LegalIdentity.astro';
 import { route } from '../../i18n/routes';
 import { breadcrumbSchema } from '../../lib/seo';
 const lang = 'fr';
+import { CLARITY_ID, CONTACT_EMAIL, GA4_ID } from '../../data/site-config';
 ---
 <PageLayout title="Mentions légales et conditions d’utilisation de BrutNetto.be" description="Mentions légales de BrutNetto.be : éditeur, hébergeur, nature des résultats, limites de responsabilité, réutilisation du contenu et widget gratuit à intégrer." lang={lang} noindex={true} jsonLd={[breadcrumbSchema([{ name: 'Accueil', path: route('home', lang) }, { name: 'Mentions légales', path: route('terms', lang) }])]} breadcrumbs={[{ label: 'Mentions légales' }]}>
   <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Mentions légales et conditions d’utilisation</h1></header>
@@ -16,8 +17,10 @@ const lang = 'fr';
     <p>Les calculateurs fournissent des estimations fondées sur les taux officiels en vigueur, vérifiés à la date indiquée sur chaque page. Ils ne constituent pas un conseil fiscal, social ou juridique et ne remplacent ni votre fiche de paie, ni votre avertissement-extrait de rôle, ni un secrétariat social. Votre situation peut relever de règles non prises en compte, énumérées dans la <a href={route('method', lang)}>méthodologie</a>.</p>
     <h2>Responsabilité</h2>
     <p>Nous veillons à l’exactitude des taux et corrigeons rapidement les erreurs signalées, mais nous ne pouvons garantir l’absence d’erreur ni la disponibilité permanente du site. Nous ne sommes pas responsables des décisions prises sur la base des estimations. Rien dans ces conditions ne limite une responsabilité qui ne peut l’être légalement.</p>
-    <h2>Données et cookies</h2>
-    <p>Le site ne dépose aucun cookie, n’utilise aucun outil de mesure d’audience et l’éditeur n’enregistre aucune donnée personnelle : les salaires saisis restent dans votre navigateur. Voir la <a href={route('privacy', lang)}>politique de confidentialité</a> et la page <a href={route('cookies', lang)}>cookies</a>.</p>
+    {/* gen-legal-pages:terms */}
+    <h2>Données personnelles et cookies</h2>
+    {GA4_ID ? (<p>Les saisies des calculateurs ne quittent pas votre navigateur. Le site dépose des cookies de mesure d’audience Google Analytics (<code>_ga</code>, <code>_ga_{GA4_ID.replace('G-', '')}</code>, 13 mois au plus), sans publicité{CLARITY_ID && ' ; la stabilité des pages est mesurée avec Microsoft Clarity, sans cookie'}. Détails, base juridique et moyens de vous y opposer : <a href={route('privacy', lang)}>politique de confidentialité</a> et page <a href={route('cookies', lang)}>cookies</a>.</p>) : (<p>Les saisies des calculateurs ne quittent pas votre navigateur et le site ne dépose aucun cookie{CLARITY_ID && ' ; la stabilité des pages est mesurée de façon anonyme avec Microsoft Clarity, sans cookie'}. Voir la <a href={route('privacy', lang)}>politique de confidentialité</a> et la page <a href={route('cookies', lang)}>cookies</a>.</p>)}
+    {/* /gen-legal-pages:terms */}
     <h2>Réutilisation</h2>
     <p>Les textes, tableaux et le code sont protégés par le droit d’auteur. Vous pouvez citer de courts extraits avec un lien vers la page. Le calculateur peut être intégré librement avec le code de la <a href={route('widget', lang)}>page widget</a>, à condition de conserver le lien de crédit.</p>
     <h2>Droit applicable</h2>

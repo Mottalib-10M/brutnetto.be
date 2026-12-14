@@ -22,9 +22,9 @@ export const LOGO_SYMBOL = '€';
 export const BING_VERIFY_CODE = '';
 export const GOOGLE_VERIFY_CODE = '';
 /** Régime de consentement. 'none' (règle du 2026-10-06, RECETTE §15.6) : aucun bandeau,
- *  aucun cookie, aucun GA4. Les anciens régimes 'opt-in' / 'notice' ne sont plus utilisés. */
+ *  Clarity sans cookie ; GA4 avec cookies si GA4_ID (2026-10-17). Les anciens régimes 'opt-in' / 'notice' ne sont plus utilisés. */
 export const CONSENT_MODE: 'opt-in' | 'notice' | 'none' = 'none';
-export const GA4_ID = '';
+export const GA4_ID = 'G-WV8ZM72WVY';
 export const CLARITY_ID = '';
 /** Partie du nom affichée en couleur dans l'en-tête (RECETTE §10.3) ; vide : tout le nom en sombre. */
 export const BRAND_ACCENT = '';

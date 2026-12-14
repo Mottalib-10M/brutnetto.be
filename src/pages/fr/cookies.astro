@@ -1,16 +1,36 @@
 ---
-import PageLayout from '../../layouts/PageLayout.astro';
-import { route } from '../../i18n/routes';
 import { breadcrumbSchema } from '../../lib/seo';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { CLARITY_ID, CONTACT_EMAIL, GA4_ID, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
 const lang = 'fr';
+const title = `Cookies – ${SITE_NAMES[lang]}`;
+const description = GA4_ID ? 'Des cookies de mesure d’audience Google Analytics, et eux seuls : noms, finalité, durée de 13 mois au plus, fournisseur et moyens de vous y opposer.' : 'Le site ne dépose aucun cookie : vos saisies restent dans votre navigateur, rien n’est gardé sur votre appareil.';
 ---
-<PageLayout title="Cookies sur BrutNetto.be : ce qui est déposé et pourquoi" description="Cookies sur BrutNetto.be : aucun. Le calcul du salaire net belge se fait dans votre navigateur, sans traceur ni mesure d’audience, et rien n’est gardé sur l’appareil." lang={lang} noindex={true} jsonLd={[breadcrumbSchema([{ name: 'Accueil', path: route('home', lang) }, { name: 'Cookies', path: route('cookies', lang) }])]} breadcrumbs={[{ label: 'Cookies' }]}>
-  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Cookies</h1></header>
+{/* Page générée par scripts/gen-legal-pages.py (trame, décision GA4 du 2026-10-17). Ne pas
+     retoucher à la main : relancer le script. Un passage propre au site se garde entre
+     les marqueurs site:debut et site:fin (en tête de page : site-tete:debut et site-tete:fin). Corrigée
+     à la main : ajouter ici la phrase RELUE de gen-legal-pages.py (plus jamais récrite). */}
+<PageLayout title={title} description={description} lang={lang} noindex={true} breadcrumbs={[{ label: 'Cookies' }]} showAuthor={false}>
   <div class="prose prose-slate max-w-none">
-    <h2>Aucun cookie déposé</h2>
-    <p>BrutNetto.be ne dépose aucun cookie, sur aucune page. Le salaire brut, le statut d’employé ou d’ouvrier, la situation familiale et les autres montants saisis dans les calculateurs restent dans la page ouverte : rien n’est gardé sur votre appareil, ni dans un cookie ni dans le stockage du navigateur. Si vous utilisez le lien de partage, vos montants figurent seulement dans la barre d’adresse.</p>
-    <h2>Aucun outil de mesure</h2>
-    <p>Le site ne charge aucun outil de mesure d’audience, aucune publicité et aucun traceur, et l’éditeur n’enregistre aucune donnée personnelle sur vous. Il n’y a donc pas de bandeau cookies : il n’y a rien à accepter.</p>
-    <p>Questions : voir la <a href={route('privacy', lang)}>politique de confidentialité</a>.</p>
+    <h1>Cookies</h1>
+    {GA4_ID ? (<>
+    <p>Le site dépose des cookies de mesure d’audience Google Analytics, et ceux-là seulement : ni cookie publicitaire, ni cookie de réseau social. Le détail des traitements figure dans la <a href={route('privacy', lang)}>politique de confidentialité</a>.</p>
+    <h2>Les cookies déposés</h2>
+    <table><thead><tr><th>Nom</th><th>Fournisseur</th><th>Finalité</th><th>Durée</th></tr></thead><tbody>
+    <tr><td><code>_ga</code></td><td>Google Analytics</td><td>Distinguer les visiteurs par un identifiant aléatoire</td><td>13 mois au plus (390 jours)</td></tr>
+    <tr><td><code>_ga_{GA4_ID.replace('G-', '')}</code></td><td>Google Analytics</td><td>Garder l’état de la visite en cours</td><td>13 mois au plus (390 jours)</td></tr>
+    </tbody></table>
+    <p>Ces durées ne sont pas prolongées à chaque visite ; Google prévoit 2 ans par défaut, le site les réduit. Finalité : mesure d’audience (pages vues, provenance, appareil, pays approximatif). L’adresse IP est anonymisée : Google Analytics 4 ne l’enregistre ni ne la conserve. Pas de publicité ni de partage publicitaire : le stockage publicitaire, la personnalisation des annonces et les signaux Google sont désactivés.</p>
+    <p>Fournisseur : Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande. Les données peuvent être transférées à Google LLC, aux États-Unis, dans le cadre du EU–U.S. Data Privacy Framework et des clauses contractuelles types de la Commission européenne. Conservation chez Google : 14 mois. Base juridique : l’intérêt légitime de l’éditeur (art. 6-1 f du RGPD).</p>
+    <h2>Vous opposer à ces cookies</h2>
+    <p>Bloquez ou supprimez les cookies dans les réglages de votre navigateur, ou installez le <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">module de désactivation de Google Analytics</a>. Le site et ses calculs fonctionnent alors de la même façon.</p>
+    </>) : (<>
+    <p>Le site <strong>ne dépose aucun cookie</strong>. Le détail des traitements figure dans la <a href={route('privacy', lang)}>politique de confidentialité</a>.</p>
+    </>)}
+    {CLARITY_ID && (<><h2>Microsoft Clarity, sans cookie</h2><p>La stabilité des pages est mesurée avec Microsoft Clarity en mode sans cookie : Clarity ne dépose aucun cookie, chaque page vue reçoit un identifiant à usage unique, le contenu des pages et vos saisies sont masqués. Bloquer <code>clarity.ms</code> l’arrête.</p></>)}
+    <h2>Vos saisies</h2>
+    <p>Les calculs se font dans votre navigateur : ce que vous saisissez n’est envoyé à aucun serveur ; le navigateur peut le retenir d’une page à l’autre, et l’effacement des données du site le supprime.</p>
+    <p>Une question : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Mise à jour : {LAST_UPDATED}.</p>
   </div>
 </PageLayout>
