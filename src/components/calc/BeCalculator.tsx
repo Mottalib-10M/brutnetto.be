@@ -6,7 +6,7 @@ import StackedBar from '../ui/StackedBar';
 import { compute, grossForNet, doublePecule, yearEndBonus, employerCost, selfEmployed, hourlyToMonthly, type Status, type Situation } from '../../lib/engine/be';
 import P from '../../data/params-2026.json';
 import { formatMoney, formatPercent } from '../../lib/format';
-import { readParams, num, str, updateURL } from '../../lib/url-state';
+import { readParams, num, str, updateURL, lienPartage } from '../../lib/url-state';
 
 export type Mode = 'brutNet' | 'pp' | 'cout' | 'pecule' | 'horaire' | 'netBrut' | 'prime' | 'independant';
 type Lang = 'fr' | 'nl';
@@ -85,7 +85,7 @@ export default function BeCalculator({ mode = 'brutNet', lang = 'fr', initialGro
       default: return { l: t.netMonth, v: m(r.net), s: `${m(r.gross)} − ${m(r.onssNet)} − ${m(r.pp)} − ${m(r.csss)}` };
     }
   })();
-  const copy = async () => { try { await navigator.clipboard.writeText(`${head.l}: ${head.v}\n${window.location.href}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* indisponible */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(`${head.l}: ${head.v}\n${lienPartage()}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* indisponible */ } };
   const salaryModes: Mode[] = ['brutNet', 'pp', 'horaire', 'netBrut', 'pecule', 'prime'];
 
   return (

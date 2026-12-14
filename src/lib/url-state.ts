@@ -21,6 +21,12 @@ export function num(sp: URLSearchParams, key: string, def: number): number {
 }
 export function str(sp: URLSearchParams, key: string, def: string): string { return sp.get(key) ?? def; }
 
-/** Ne fait plus rien, exprès (2026-12-14) : écrites dans l'adresse, les valeurs saisies partaient chez Google Analytics et
- *  Clarity, qui envoient l'adresse complète. Un lien entrant « ?x=… » reste lu par readParams. Ne pas rétablir. */
-export function updateURL(_params: Record<string, string | number | boolean | undefined>): void {}
+/** La saisie reste en mémoire, jamais dans l'adresse (2026-12-14) : Google Analytics et Clarity envoient l'adresse
+ *  complète. Un lien entrant « ?x=… » reste lu par readParams. Ne pas remettre replaceState ici. */
+let etat = '';
+export function updateURL(params: Record<string, string | number | boolean | undefined>): void { etat = encodeState(params); }
+/** Lien partageable avec les valeurs saisies, construit seulement quand le visiteur le copie. */
+export function lienPartage(): string {
+  const { origin, pathname, search } = window.location;
+  return `${origin}${pathname}${etat ? '?' + etat : search}`;
+}
