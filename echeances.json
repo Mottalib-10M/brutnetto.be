@@ -1,0 +1,44 @@
+[
+ {
+  "page": "/fr/precompte-professionnel/",
+  "chiffre": "Formule-clé 2027 du SPF Finances (document Fisconet) : à comparer aux valeurs saisies depuis l'arrêté royal du 10 décembre 2026 ; frais forfaitaires et barème 2026 (formule-clé du 1er janvier 2026) jamais relus depuis le 2026-09-28",
+  "source": "https://finances.belgium.be/fr/entreprises/personnel_et_remuneration/precompte_professionnel/calcul",
+  "relireLe": "2027-01-05"
+ },
+ {
+  "page": "/fr/",
+  "chiffre": "Bonus à l'emploi social et cotisation spéciale 2027 (instructions ONSS 2027/1) ; le calculateur 2027 garde les montants du 1er septembre 2026",
+  "source": "https://www.socialsecurity.be/employer/instructions/dmfa/fr/latest/instructions/deductions/workers_reductions/workbonus.html",
+  "relireLe": "2027-01-10"
+ },
+ {
+  "page": "/nl/",
+  "chiffre": "Werkbonus en bijzondere bijdrage 2027 (RSZ-instructies 2027/1)",
+  "source": "https://www.socialsecurity.be/employer/instructions/dmfa/nl/latest/instructions/deductions/workers_reductions/workbonus.html",
+  "relireLe": "2027-01-10"
+ },
+ {
+  "page": "/fr/salaire-minimum/",
+  "chiffre": "RMMMG 2027 et indexation (dépassement de l'indice-pivot)",
+  "source": "https://cnt-nar.be/fr/dossiers-thematiques/salaire-minimum",
+  "relireLe": "2027-01-10"
+ },
+ {
+  "page": "/fr/independant-impots/",
+  "chiffre": "Cotisations sociales des indépendants 2027 (INASTI)",
+  "source": "https://www.inasti.be/fr/faq/combien-de-cotisations-sociales-dois-je-payer",
+  "relireLe": "2027-01-15"
+ },
+ {
+  "page": "/fr/baremes-impot/",
+  "chiffre": "Barème de l'impôt des personnes physiques, revenus 2027",
+  "source": "https://fin.belgium.be/fr/particuliers/declaration-impot/revenus/taux-imposition",
+  "relireLe": "2027-02-01"
+ },
+ {
+  "page": "/fr/calcul-salaire-brut-net/",
+  "chiffre": "Pages et textes 2026 : après le 1er janvier 2027, ajouter les pages « 2027 » (le calculateur bascule seul sur 2027 à cette date, les textes des pages restent ceux de 2026)",
+  "source": "https://www.ejustice.just.fgov.be/mopdf/2026/12/18_2.pdf",
+  "relireLe": "2027-01-02"
+ }
+]

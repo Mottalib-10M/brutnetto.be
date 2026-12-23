@@ -3,7 +3,7 @@ import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import Toggle from '../ui/Toggle';
 import StackedBar from '../ui/StackedBar';
-import { compute, grossForNet, doublePecule, yearEndBonus, employerCost, selfEmployed, hourlyToMonthly, type Status, type Situation } from '../../lib/engine/be';
+import { compute, grossForNet, doublePecule, yearEndBonus, employerCost, selfEmployed, hourlyToMonthly, yearOn, type Status, type Situation, type Year } from '../../lib/engine/be';
 import P from '../../data/params-2026.json';
 import { formatMoney, formatPercent } from '../../lib/format';
 import { readParams, num, str, updateURL, lienPartage } from '../../lib/url-state';
@@ -24,7 +24,9 @@ const S = {
     rowFiscal: 'dont réduction bonus à l’emploi fiscal', rowCsss: 'Cotisation spéciale de sécurité sociale', rowGroup: 'Assurance de groupe', rowNet: 'Salaire net',
     rowEmployer: 'Cotisations patronales (25 %)', rowCostMonth: 'Coût mensuel', rowCostYear: 'Coût annuel (13 mois + double pécule)', rowAmount: 'Montant brut', rowRate: 'Taux de précompte',
     rowContrib: 'Cotisations sociales INASTI', rowQuarter: 'Par trimestre', rowTax: 'Impôt des personnes physiques estimé', rowTaxable: 'Revenu imposable',
-    note: 'Formule-clé SPF Finances 2026, ONSS 13,07 %, bonus à l’emploi au 1er septembre 2026. Estimation : votre fiche de paie fait foi.',
+    note: 'Précompte : règles des salaires payés depuis le 1er novembre 2026 (arrêté royal du 27 septembre 2026). ONSS 13,07 %, bonus à l’emploi au 1er septembre 2026. Estimation : votre fiche de paie fait foi.',
+    note27: 'Précompte : règles des salaires payés à partir du 1er janvier 2027 (arrêté royal du 10 décembre 2026). ONSS 13,07 % ; bonus à l’emploi et cotisation spéciale aux montants en vigueur, ceux de 2027 n’étant pas publiés. Estimation : votre fiche de paie fait foi.',
+    year: 'Année de paie', y26: '2026 (depuis le 1er novembre)', y27: '2027 (dès le 1er janvier)',
     copy: 'Copier le résultat', copied: 'Copié', print: 'Imprimer', how: 'Méthode de calcul', bar: 'Répartition du salaire brut', legend: ['Net', 'ONSS', 'Précompte', 'CSSS'],
   },
   nl: {
@@ -38,7 +40,9 @@ const S = {
     rowFiscal: 'waarvan vermindering fiscale werkbonus', rowCsss: 'Bijzondere bijdrage sociale zekerheid', rowGroup: 'Groepsverzekering', rowNet: 'Nettoloon',
     rowEmployer: 'Werkgeversbijdragen (25 %)', rowCostMonth: 'Kost per maand', rowCostYear: 'Kost per jaar (13 maanden + dubbel vakantiegeld)', rowAmount: 'Brutobedrag', rowRate: 'Voorheffingspercentage',
     rowContrib: 'Sociale bijdragen RSVZ', rowQuarter: 'Per kwartaal', rowTax: 'Geschatte personenbelasting', rowTaxable: 'Belastbaar inkomen',
-    note: 'Sleutelformule FOD Financiën 2026, RSZ 13,07 %, werkbonus vanaf 1 september 2026. Schatting: je loonfiche is bepalend.',
+    note: 'Voorheffing: regels voor lonen betaald sinds 1 november 2026 (koninklijk besluit van 27 september 2026). RSZ 13,07 %, werkbonus vanaf 1 september 2026. Schatting: je loonfiche is bepalend.',
+    note27: 'Voorheffing: regels voor lonen betaald vanaf 1 januari 2027 (koninklijk besluit van 10 december 2026). RSZ 13,07 %; werkbonus en bijzondere bijdrage tegen de geldende bedragen, die van 2027 zijn nog niet gepubliceerd. Schatting: je loonfiche is bepalend.',
+    year: 'Jaar van uitbetaling', y26: '2026 (sinds 1 november)', y27: '2027 (vanaf 1 januari)',
     copy: 'Resultaat kopiëren', copied: 'Gekopieerd', print: 'Afdrukken', how: 'Berekeningsmethode', bar: 'Verdeling van het brutoloon', legend: ['Netto', 'RSZ', 'Voorheffing', 'BBSZ'],
   },
 };
@@ -57,18 +61,19 @@ export default function BeCalculator({ mode = 'brutNet', lang = 'fr', initialGro
   const [parent, setParent] = useState(str(sp, 'pi', '0'));
   const [group, setGroup] = useState(num(sp, 'g', 0));
   const [communal, setCommunal] = useState(num(sp, 'c', 7));
+  const [year, setYear] = useState<Year>(2026); // premier rendu = HTML du build ; l'année suit ensuite la date du jour
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const u = readParams(window.location.search);
     setGross(num(u, 'b', initialGross)); setNet(num(u, 'n', 2500)); setHourly(num(u, 'h', initialHourly)); setHours(num(u, 'hs', 38));
     setStatus(str(u, 's', 'employe') as Status); setSituation(str(u, 'f', 'isole') as Situation); setChildren(num(u, 'e', 0)); setParent(str(u, 'pi', '0'));
-    setGroup(num(u, 'g', 0)); setCommunal(num(u, 'c', 7));
+    setGroup(num(u, 'g', 0)); setCommunal(num(u, 'c', 7)); setYear(yearOn());
   }, []);
-  const base = { status, situation, children, parentIsole: parent === '1', groupInsurance: group };
+  const base = { status, situation, children, parentIsole: parent === '1', groupInsurance: group, year };
   const effGross = mode === 'netBrut' ? grossForNet(net, base) : mode === 'horaire' ? hourlyToMonthly(hourly, hours) : gross;
-  const r = useMemo(() => compute({ gross: effGross, ...base }), [effGross, status, situation, children, parent, group]);
-  const dp = useMemo(() => doublePecule({ gross, ...base }), [gross, status, situation, children, parent, group]);
-  const yb = useMemo(() => yearEndBonus({ gross, ...base }), [gross, status, situation, children, parent, group]);
+  const r = useMemo(() => compute({ gross: effGross, ...base }), [effGross, status, situation, children, parent, group, year]);
+  const dp = useMemo(() => doublePecule({ gross, ...base }), [gross, status, situation, children, parent, group, year]);
+  const yb = useMemo(() => yearEndBonus({ gross, ...base }), [gross, status, situation, children, parent, group, year]);
   const ec = useMemo(() => employerCost(gross), [gross]);
   const se = useMemo(() => selfEmployed(gross, communal / 100), [gross, communal]);
   useEffect(() => { updateURL({ b: ['netBrut', 'horaire'].includes(mode) ? undefined : gross, n: mode === 'netBrut' ? net : undefined, h: mode === 'horaire' ? hourly : undefined, hs: mode === 'horaire' && hours !== 38 ? hours : undefined, s: status === 'employe' ? undefined : status, f: situation === 'isole' ? undefined : situation, e: children || undefined, pi: parent === '1' ? 1 : undefined, g: group || undefined, c: mode === 'independant' && communal !== 7 ? communal : undefined }); }, [gross, net, hourly, hours, status, situation, children, parent, group, communal, mode]);
@@ -109,6 +114,7 @@ export default function BeCalculator({ mode = 'brutNet', lang = 'fr', initialGro
               <Toggle id="pi" label={t.parent} options={[{ value: '0', label: t.no }, { value: '1', label: t.yes }]} value={parent} onChange={setParent} />
               <NumberField id="g" lang={lang} label={t.group} value={group} onChange={setGroup} unit="€" max={2000} decimals={2} />
             </div>
+            <SelectField id="y" label={t.year} value={String(year)} onChange={(v) => setYear(v === '2027' ? 2027 : 2026)} options={[{ value: '2026', label: t.y26 }, { value: '2027', label: t.y27 }]} />
           </>}
           {mode === 'independant' && <NumberField id="c" lang={lang} label={t.communal} value={communal} onChange={setCommunal} unit="%" max={12} decimals={1} />}
           <p className="text-xs text-navy-500">{t.free}</p>
@@ -167,7 +173,7 @@ export default function BeCalculator({ mode = 'brutNet', lang = 'fr', initialGro
                 <Row l={t.rowNet} v={m(r.net)} bold accent />
               </tbody></table>
             </>)}
-            <p className="mt-3 text-xs text-navy-500">{t.note}</p>
+            <p className="mt-3 text-xs text-navy-500">{year === 2027 && salaryModes.includes(mode) ? t.note27 : t.note}</p>
             <div className="no-print mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={copy} className="rounded-lg border border-navy-300 bg-white px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">{copied ? t.copied : t.copy}</button>
               <button type="button" onClick={() => window.print()} className="rounded-lg border border-navy-300 bg-white px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">{t.print}</button>

@@ -1,19 +1,25 @@
 /**
- * Moteur belge 2026 : fonctions pures, paramètres lus dans params-2026.json.
- * Précompte professionnel : formule-clé SPF Finances (rémunérations payées à partir du 1er janvier 2026),
- * arrondi au cent à chaque étape (formule-clé, point 3). Bonus à l'emploi : barèmes ONSS dès le 1er septembre 2026.
+ * Moteur belge : fonctions pures, paramètres lus dans params-2026.json.
+ * Précompte professionnel : annexe III de l'AR/CIR 92, arrondi au cent à chaque étape.
+ * Millésime 2026 (défaut) = règles des revenus payés depuis le 1er novembre 2026 (AR du 27 septembre 2026) ;
+ * millésime 2027 = revenus payés à partir du 1er janvier 2027 (AR du 10 décembre 2026).
+ * Bonus à l'emploi social et cotisation spéciale : barèmes ONSS dès le 1er septembre 2026, pour les deux millésimes.
  */
 import P from '../../data/params-2026.json';
 
 export type Status = 'employe' | 'ouvrier';
 export type Situation = 'isole' | 'conjoint_revenus' | 'conjoint_sans';
+export type Year = 2026 | 2027;
+/** Millésime du précompte pour une date de paie : 2027 dès le 1er janvier 2027. */
+export const yearOn = (d: Date = new Date()): Year => (d.getFullYear() >= 2027 ? 2027 : 2026);
+const ppOf = (y: Year = 2026) => (y === 2027 ? P.pp2027 : P.pp);
 const r2 = (x: number) => Math.round(Number((x * 100).toFixed(6))) / 100; // demi-cent arrondi vers le haut, sans erreur de virgule flottante
 
 /** Barème de base (annexe 1). */
-export function bareme(income: number): number {
+export function bareme(income: number, year: Year = 2026): number {
   // Comme l'annexe 1 : montant cumulé arrondi au cent au début de chaque tranche, plus le taux sur l'excédent.
   let cum = 0, prev = 0;
-  for (const t of P.pp.bareme) {
+  for (const t of ppOf(year).bareme) {
     const top = t.upto ?? Infinity;
     if (income <= top) return r2(cum + r2((Math.max(0, income) - prev) * t.rate));
     cum = r2(cum + r2((top - prev) * t.rate)); prev = top;
@@ -32,6 +38,7 @@ export function workBonus(gross: number, status: Status = 'employe') {
 export interface Input {
   gross: number;            // brut mensuel (à 100 %)
   status?: Status;
+  year?: Year;              // millésime du précompte (défaut 2026)
   situation?: Situation;
   children?: number;
   parentIsole?: boolean;    // parent isolé avec enfants à charge (annexe 4, point 1)
@@ -39,20 +46,21 @@ export interface Input {
 }
 
 /** Précompte professionnel mensuel sur un imposable mensuel donné (étapes A à D de la formule-clé). */
-export function ppBase(imposable: number, o: { situation?: Situation; children?: number; parentIsole?: boolean } = {}) {
+export function ppBase(imposable: number, o: { situation?: Situation; children?: number; parentIsole?: boolean; year?: Year } = {}) {
+  const Y = ppOf(o.year), y = o.year ?? 2026;
   const annual = r2(imposable * 12);
-  const frais = Math.min(r2(annual * P.pp.frais_rate), P.pp.frais_max);
+  const frais = Math.min(r2(annual * Y.frais_rate), Y.frais_max);
   const net = r2(annual - frais);
   let base: number;
   if (o.situation === 'conjoint_sans') {
-    const imputed = Math.min(r2(net * P.pp.conjoint_rate), P.pp.conjoint_max);
-    base = r2(bareme(imputed) + bareme(r2(net - imputed)) - 2 * P.pp.quotite_reduction);
-  } else base = r2(bareme(net) - P.pp.quotite_reduction);
+    const imputed = Math.min(r2(net * Y.conjoint_rate), Y.conjoint_max);
+    base = r2(bareme(imputed, y) + bareme(r2(net - imputed), y) - 2 * Y.quotite_reduction);
+  } else base = r2(bareme(net, y) - Y.quotite_reduction);
   base = Math.max(0, base);
   const n = Math.max(0, Math.floor(o.children ?? 0));
-  const E = P.pp.enfants;
-  let red = n < E.length ? E[n] : E[E.length - 1] + (n - (E.length - 1)) * P.pp.enfant_sup;
-  if (o.parentIsole && n > 0 && o.situation !== 'conjoint_sans') red += P.pp.parent_isole;
+  const E = Y.enfants;
+  let red = n < E.length ? E[n] : E[E.length - 1] + (n - (E.length - 1)) * Y.enfant_sup;
+  if (o.parentIsole && n > 0 && o.situation !== 'conjoint_sans') red += Y.parent_isole;
   const annualTax = r2(Math.max(0, base - red));
   return { annual, frais, net, base, reductions: Math.min(red, base), annualTax, monthly: r2(annualTax / 12) };
 }
@@ -90,8 +98,8 @@ export function compute(i: Input) {
   const bonus = r2(a + b);
   const onssNet = r2(onss - bonus);
   const imposable = r2(gross - onssNet);
-  const base = ppBase(imposable, { situation, children: i.children, parentIsole: i.parentIsole });
-  const groupe = r2(Math.max(0, i.groupInsurance ?? 0) * P.pp.groupe_rate);
+  const base = ppBase(imposable, { situation, children: i.children, parentIsole: i.parentIsole, year: i.year });
+  const groupe = r2(Math.max(0, i.groupInsurance ?? 0) * ppOf(i.year).groupe_rate);
   const fiscalBonus = r2(r2(a * P.bonus.fiscal_a) + r2(b * P.bonus.fiscal_b));
   const pp = Math.max(0, r2(base.monthly - groupe - fiscalBonus));
   const cs = csss(gross, situation, status);
@@ -108,8 +116,8 @@ export function grossForNet(net: number, o: Omit<Input, 'gross'> = {}): number {
 }
 
 /** Taux de précompte des allocations exceptionnelles (pécules, primes) selon la rémunération annuelle normale. */
-export function exceptionalRate(annualNormal: number, kind: 'pecule' | 'autre'): number {
-  for (const t of P.exceptionnel) if (annualNormal <= (t.upto ?? Infinity)) return t[kind];
+export function exceptionalRate(annualNormal: number, kind: 'pecule' | 'autre', year: Year = 2026): number {
+  for (const t of year === 2027 ? P.exceptionnel2027 : P.exceptionnel) if (annualNormal <= (t.upto ?? Infinity)) return t[kind];
   return 0.535;
 }
 
@@ -118,7 +126,7 @@ export function doublePecule(i: Input) {
   const m = compute(i);
   const amount = r2(i.gross * P.pecule.double_rate);
   const onss = r2(i.gross * P.pecule.double_onss_share * P.onss.worker);
-  const rate = exceptionalRate(r2(m.imposable * 12), 'pecule');
+  const rate = exceptionalRate(r2(m.imposable * 12), 'pecule', i.year);
   const pp = r2((amount - onss) * rate);
   return { amount, onss, rate, pp, net: r2(amount - onss - pp) };
 }
@@ -127,7 +135,7 @@ export function doublePecule(i: Input) {
 export function yearEndBonus(i: Input, amount = i.gross) {
   const m = compute(i);
   const onss = r2(amount * (i.status === 'ouvrier' ? P.onss.ouvrier_base : 1) * P.onss.worker);
-  const rate = exceptionalRate(r2(m.imposable * 12), 'autre');
+  const rate = exceptionalRate(r2(m.imposable * 12), 'autre', i.year);
   const pp = r2((amount - onss) * rate);
   return { amount, onss, rate, pp, net: r2(amount - onss - pp) };
 }

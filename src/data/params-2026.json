@@ -1,5 +1,5 @@
 {
- "_lisezmoi": "Tous les paramètres légaux vivent ici (RECETTE-SITE.md §4). Précompte : formule-clé SPF Finances ESS-SR/2025-0928, rémunérations payées à partir du 1er janvier 2026 ; texte lu le 2026-09-28, non relu le 2026-11-03 (Fisconet ne sert le document qu'à un navigateur exécutant JavaScript), statut « a-verifier ». Bonus à l'emploi : montants ONSS applicables à partir du 1er septembre 2026. La date de lecture de chaque source est dans sources.<clé>.read_on.",
+ "_lisezmoi": "Tous les paramètres légaux vivent ici (RECETTE-SITE.md §4). Précompte 2026 (bloc pp) : annexe III de l'AR/CIR 92 (arrêté royal du 11 décembre 2025, formule-clé SPF Finances lue le 2026-09-28, non relue depuis : statut « a-verifier » pour les frais forfaitaires et le barème), modifiée par l'arrêté royal du 24 juillet 2026 (bonus à l'emploi fiscal, volet B : 63 % depuis le 1er août 2026) et par l'arrêté royal du 27 septembre 2026 (quotité exemptée, quotient conjugal, enfants à charge, parent isolé : revenus payés à partir du 1er novembre 2026), lus au Moniteur belge le 2026-12-23. Précompte 2027 (blocs pp2027 et exceptionnel2027) : annexe III remplacée par l'arrêté royal du 10 décembre 2026, Moniteur belge du 18 décembre 2026 (2e édition), revenus payés à partir du 1er janvier 2027, lu le 2026-12-23. Bonus à l'emploi social et cotisation spéciale : montants ONSS applicables à partir du 1er septembre 2026 (ceux de 2027 ne sont pas publiés). La date de lecture de chaque source est dans sources.<clé>.read_on.",
  "year": 2026,
  "retrieved_at": "2026-11-03",
  "sources": {
@@ -11,6 +11,30 @@
    },
    "read_on": "2026-09-28",
    "status": "a-verifier"
+  },
+  "ar_2026_07_24": {
+   "url": "https://www.ejustice.just.fgov.be/mopdf/2026/07/30_2.pdf",
+   "label": {
+    "fr": "Moniteur belge du 30 juillet 2026 (2e édition), p. 41276 : arrêté royal du 24 juillet 2026 modifiant les règles d'application du précompte professionnel",
+    "nl": "Belgisch Staatsblad van 30 juli 2026 (2e editie), blz. 41276: koninklijk besluit van 24 juli 2026 tot wijziging van de toepassingsregels van de bedrijfsvoorheffing"
+   },
+   "read_on": "2026-12-23"
+  },
+  "ar_2026_09_27": {
+   "url": "https://www.ejustice.just.fgov.be/mopdf/2026/10/02_1.pdf",
+   "label": {
+    "fr": "Moniteur belge du 2 octobre 2026, p. 52733 : arrêté royal du 27 septembre 2026, précompte professionnel sur les revenus payés à partir du 1er novembre 2026",
+    "nl": "Belgisch Staatsblad van 2 oktober 2026, blz. 52733: koninklijk besluit van 27 september 2026, bedrijfsvoorheffing op inkomsten betaald vanaf 1 november 2026"
+   },
+   "read_on": "2026-12-23"
+  },
+  "ar_2026_12_10": {
+   "url": "https://www.ejustice.just.fgov.be/mopdf/2026/12/18_2.pdf",
+   "label": {
+    "fr": "Moniteur belge du 18 décembre 2026 (2e édition), p. 70201 : arrêté royal du 10 décembre 2026, précompte professionnel sur les revenus payés à partir du 1er janvier 2027",
+    "nl": "Belgisch Staatsblad van 18 december 2026 (2e editie), blz. 70201: koninklijk besluit van 10 december 2026, bedrijfsvoorheffing op inkomsten betaald vanaf 1 januari 2027"
+   },
+   "read_on": "2026-12-23"
   },
   "pp_calcul": {
    "url": "https://finances.belgium.be/fr/entreprises/personnel_et_remuneration/precompte_professionnel/calcul",
@@ -137,7 +161,7 @@
    "b_slope": 0.2915
   },
   "fiscal_a": 0.3314,
-  "fiscal_b": 0.5254
+  "fiscal_b": 0.63
  },
  "pp": {
   "frais_rate": 0.3,
@@ -160,23 +184,66 @@
     "rate": 0.535
    }
   ],
-  "quotite_reduction": 2987.98,
-  "quotite": 11170,
+  "quotite_reduction": 3089.63,
+  "quotite": 11550,
   "conjoint_rate": 0.3,
-  "conjoint_max": 13790,
+  "conjoint_max": 11780,
   "enfants": [
    0,
-   624,
-   1656,
-   4404,
-   7620,
-   11100,
-   14592,
-   18120,
-   21996
+   684,
+   1644,
+   4344,
+   7488,
+   10884,
+   14292,
+   17712,
+   21492
   ],
-  "enfant_sup": 3864,
-  "parent_isole": 624,
+  "enfant_sup": 3780,
+  "parent_isole": 636,
+  "groupe_rate": 0.3,
+  "communal_included": 0.07
+ },
+ "pp2027": {
+  "_src": "Annexe III de l'AR/CIR 92 remplacée par l'arrêté royal du 10 décembre 2026 (Moniteur belge du 18 décembre 2026, 2e édition) : nos 28, 31, 32, 34.1.1, 34.2, 38, 40, 44 ; revenus payés ou attribués à partir du 1er janvier 2027",
+  "from": "2027-01-01",
+  "frais_rate": 0.3,
+  "frais_max": 6300,
+  "bareme": [
+   {
+    "upto": 17340,
+    "rate": 0.2675
+   },
+   {
+    "upto": 30610,
+    "rate": 0.428
+   },
+   {
+    "upto": 52970,
+    "rate": 0.4815
+   },
+   {
+    "upto": null,
+    "rate": 0.535
+   }
+  ],
+  "quotite_reduction": 3234.08,
+  "quotite": 12090,
+  "conjoint_rate": 0.3,
+  "conjoint_max": 10110,
+  "enfants": [
+   0,
+   732,
+   1656,
+   4332,
+   7452,
+   10860,
+   14256,
+   17664,
+   21384
+  ],
+  "enfant_sup": 3792,
+  "parent_isole": 636,
   "groupe_rate": 0.3,
   "communal_included": 0.07
  },
@@ -228,6 +295,63 @@
   },
   {
    "upto": 59900,
+   "pecule": 0.4744,
+   "autre": 0.5148
+  },
+  {
+   "upto": null,
+   "pecule": 0.535,
+   "autre": 0.535
+  }
+ ],
+ "exceptionnel2027": [
+  {
+   "upto": 11075,
+   "pecule": 0,
+   "autre": 0
+  },
+  {
+   "upto": 14175,
+   "pecule": 0.1917,
+   "autre": 0.2322
+  },
+  {
+   "upto": 18030,
+   "pecule": 0.212,
+   "autre": 0.2523
+  },
+  {
+   "upto": 21620,
+   "pecule": 0.2625,
+   "autre": 0.3028
+  },
+  {
+   "upto": 24470,
+   "pecule": 0.313,
+   "autre": 0.3533
+  },
+  {
+   "upto": 27330,
+   "pecule": 0.3433,
+   "autre": 0.3836
+  },
+  {
+   "upto": 33030,
+   "pecule": 0.3634,
+   "autre": 0.4038
+  },
+  {
+   "upto": 35940,
+   "pecule": 0.3937,
+   "autre": 0.4341
+  },
+  {
+   "upto": 47590,
+   "pecule": 0.4239,
+   "autre": 0.4644
+  },
+  {
+   "upto": 62150,
    "pecule": 0.4744,
    "autre": 0.5148
   },

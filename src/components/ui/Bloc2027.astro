@@ -1,34 +1,47 @@
 ---
-// Bloc « 2027 » : ce qui est officiel, ce qui reste à publier, par qui et quand (passe du 2026-11-23).
+// Bloc « 2027 » : ce qui est officiel, ce qui reste à publier, par qui et quand.
+// Passe du 2026-12-23 : précompte 2027 publié (AR du 10 décembre 2026, M.B. du 18 décembre 2026, 2e édition).
+import P from '../../data/params-2026.json';
+import { compute } from '../../lib/engine/be';
+import { fmt } from '../../lib/format';
+import ContentTable from '../ContentTable.astro';
 interface Props { lang?: 'fr' | 'nl'; sujet?: 'tout' | 'pp' | 'net' }
 const { lang = 'fr', sujet = 'tout' } = Astro.props;
 const pp_ = sujet !== 'net'; const autres = sujet !== 'pp';
 const fr = lang === 'fr';
-const formule = 'https://www.minfin.fgov.be/myminfin-web/pages/public/fisconet/document/389035ca-432e-422b-859d-2d32fbdaa4cf';
-const pp = fr ? 'https://finances.belgium.be/fr/entreprises/personnel_et_remuneration/precompte_professionnel/calcul' : 'https://financien.belgium.be/nl/ondernemingen/personeel_en_loon/bedrijfsvoorheffing/berekening';
+const f = fmt(lang);
+const A = P.pp, B = P.pp2027;
+const ar = P.sources.ar_2026_12_10.url;
+const e = (n: number) => f.money(n, 0);
+// Employé isolé sans enfant : même brut, règles de novembre 2026 puis de janvier 2027 (ONSS, bonus et cotisation spéciale inchangés).
+const rows = [2500, 3500, 5000].map((g) => { const a = compute({ gross: g }), b = compute({ gross: g, year: 2027 }); return [e(g), e(a.pp), e(b.pp), e(a.net), e(b.net)]; });
 ---
 <section id="salaire-2027" class="mt-8 rounded-xl border border-navy-200 bg-white p-5">
   {fr ? (
     <>
       <h2 class="text-xl font-bold text-navy-900">Salaire net en 2027 : ce qui est déjà connu</h2>
       <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-navy-700">
-        {pp_ && (<li><strong>Précompte professionnel</strong> : la formule-clé applicable aux rémunérations payées à partir du 1er janvier 2027 n’est pas encore publiée au 23 novembre 2026. Elle le sera par le SPF Finances, comme chaque année, avant son entrée en vigueur ; nous appliquons jusque-là la <a class="underline" href={formule} rel="noopener">formule-clé 2026</a>.</li>)}
+        {pp_ && (<li><strong>Précompte professionnel</strong> : les règles applicables aux rémunérations payées à partir du 1er janvier 2027 sont publiées (<a class="underline" href={ar} rel="noopener">arrêté royal du 10 décembre 2026, Moniteur belge du 18 décembre 2026</a>). La quotité exemptée passe de {e(A.quotite)} à {e(B.quotite)}, le plafond des frais professionnels forfaitaires de {e(A.frais_max)} à {e(B.frais_max)}, et les tranches du barème sont relevées : 26,75 % jusqu’à {e(B.bareme[0].upto ?? 0)}, 42,80 % jusqu’à {e(B.bareme[1].upto ?? 0)}, 48,15 % jusqu’à {e(B.bareme[2].upto ?? 0)}, 53,50 % au-delà.</li>)}
+        {pp_ && (<li><strong>Charges de famille</strong> : la réduction annuelle est de {e(B.enfants[1])} pour un enfant à charge ({e(A.enfants[1])} depuis novembre 2026) et de {e(B.enfants[2])} pour deux ; le parent isolé garde {e(B.parent_isole)}. Le quotient conjugal reste de 30 %, avec un maximum ramené de {e(A.conjoint_max)} à {e(B.conjoint_max)}.</li>)}
         {autres && (<li><strong>Cotisation ONSS</strong> : 13,07 % pour un employé, taux fixé par la loi, qui reste applicable en 2027 tant qu’une loi ne le modifie pas.</li>)}
         {autres && (<li><strong>Bonus à l’emploi, cotisation spéciale, salaire minimum</strong> : les montants 2027 seront ceux publiés par l’ONSS et le Conseil national du travail ; le salaire minimum suit l’indexation, appliquée dès le dépassement de l’indice-pivot.</li>)}
-        <li><strong>Mise à jour</strong> : le calculateur passera à 2027 dès la publication de la formule-clé 2027 par le SPF Finances.</li>
+        <li><strong>Mise à jour</strong> : le calculateur propose déjà l’année de paie 2027, qui devient le choix par défaut le 1er janvier 2027. Le bonus à l’emploi et la cotisation spéciale y restent aux montants en vigueur tant que l’ONSS n’a pas publié ceux de 2027.</li>
       </ul>
-      <p class="mt-3 text-xs text-navy-500">Source : <a class="underline" href={pp} rel="noopener">SPF Finances, calcul du précompte professionnel</a>.</p>
+      <div class="mt-4"><ContentTable headers={['Brut mensuel', 'Précompte, novembre 2026', 'Précompte, janvier 2027', 'Net, novembre 2026', 'Net, janvier 2027']} align={['r', 'r', 'r', 'r', 'r']} rows={rows} caption="Employé isolé sans enfant, même salaire brut, bonus à l’emploi et cotisation spéciale aux montants en vigueur." /></div>
+      <p class="mt-3 text-xs text-navy-500">Source : <a class="underline" href={ar} rel="noopener">Moniteur belge du 18 décembre 2026, 2e édition, page 70201</a>, lu le 23 décembre 2026.</p>
     </>
   ) : (
     <>
       <h2 class="text-xl font-bold text-navy-900">Nettoloon in 2027: wat al vaststaat</h2>
       <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-navy-700">
-        {pp_ && (<li><strong>Bedrijfsvoorheffing</strong>: de sleutelformule voor lonen betaald vanaf 1 januari 2027 is op 23 november 2026 nog niet gepubliceerd. De FOD Financiën publiceert ze, zoals elk jaar, vóór ze van kracht wordt; tot dan passen we de <a class="underline" href={formule} rel="noopener">sleutelformule 2026</a> toe.</li>)}
+        {pp_ && (<li><strong>Bedrijfsvoorheffing</strong>: de regels voor lonen betaald vanaf 1 januari 2027 zijn gepubliceerd (<a class="underline" href={ar} rel="noopener">koninklijk besluit van 10 december 2026, Belgisch Staatsblad van 18 december 2026</a>). De belastingvrije som stijgt van {e(A.quotite)} naar {e(B.quotite)}, het maximum van de forfaitaire beroepskosten van {e(A.frais_max)} naar {e(B.frais_max)}, en de schijven van het barema schuiven op: 26,75 % tot {e(B.bareme[0].upto ?? 0)}, 42,80 % tot {e(B.bareme[1].upto ?? 0)}, 48,15 % tot {e(B.bareme[2].upto ?? 0)}, 53,50 % daarboven.</li>)}
+        {pp_ && (<li><strong>Gezinslasten</strong>: de jaarlijkse vermindering bedraagt {e(B.enfants[1])} voor één kind ten laste ({e(A.enfants[1])} sinds november 2026) en {e(B.enfants[2])} voor twee; de alleenstaande ouder behoudt {e(B.parent_isole)}. Het huwelijksquotiënt blijft 30 %, met een maximum dat daalt van {e(A.conjoint_max)} naar {e(B.conjoint_max)}.</li>)}
         {autres && (<li><strong>RSZ-bijdrage</strong>: 13,07 % voor een bediende, wettelijk vastgelegd, en van toepassing in 2027 zolang geen wet het wijzigt.</li>)}
         {autres && (<li><strong>Werkbonus, bijzondere bijdrage, minimumloon</strong>: de bedragen voor 2027 zijn die welke de RSZ en de Nationale Arbeidsraad publiceren; het minimumloon volgt de indexering, toegepast zodra de spilindex overschreden wordt.</li>)}
-        <li><strong>Bijwerking</strong>: de rekenmodule schakelt over naar 2027 zodra de FOD Financiën de sleutelformule 2027 publiceert.</li>
+        <li><strong>Bijwerking</strong>: de rekenmodule biedt het loonjaar 2027 al aan; vanaf 1 januari 2027 is dat de standaardkeuze. De werkbonus en de bijzondere bijdrage blijven er op de geldende bedragen zolang de RSZ die van 2027 niet heeft gepubliceerd.</li>
       </ul>
-      <p class="mt-3 text-xs text-navy-500">Bron: <a class="underline" href={pp} rel="noopener">FOD Financiën, berekening van de bedrijfsvoorheffing</a>.</p>
+      <div class="mt-4"><ContentTable headers={['Brutomaandloon', 'Voorheffing, november 2026', 'Voorheffing, januari 2027', 'Netto, november 2026', 'Netto, januari 2027']} align={['r', 'r', 'r', 'r', 'r']} rows={rows} caption="Alleenstaande bediende zonder kinderen, hetzelfde brutoloon, werkbonus en bijzondere bijdrage tegen de geldende bedragen." /></div>
+      <p class="mt-3 text-xs text-navy-500">Bron: <a class="underline" href={ar} rel="noopener">Belgisch Staatsblad van 18 december 2026, 2e editie, bladzijde 70201</a>, gelezen op 23 december 2026.</p>
     </>
   )}
 </section>
